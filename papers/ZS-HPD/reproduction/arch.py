@@ -5,7 +5,7 @@
 堆叠感受野，对不同尺度的结构没有显式建模。
 
 本模块只做一件事：在**其它条件全部不变**的前提下替换网络结构，供 A/B/C/D 对照。
-四个变体的共同约束：
+各变体的共同约束：
 
   1. 输入输出语义与官方完全一致：`model(noisy)` 表示「噪声 + 输入」，
      推理时 `denoised = noisy - model(noisy)`（见 `upstream/denoise_syn.py`）；
@@ -34,10 +34,14 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from configs import ARCH_DEFAULTS
+from candidate_blocks import BLOCKS, ModuleCNN
 
-ARCH_CHOICES = ("baseline", "dilated", "attention", "unet")
+ARCH_CHOICES = ("baseline", "dilated", "attention", "unet", *BLOCKS)
 
 ARCH_LABELS = {
+    "wave": "小波子带残差（conv4）",
+    "simplegate": "SimpleGate（conv4）",
+    "direction": "方向梯度分支（conv2）",
     "baseline": "A · 原始 CNN（7×3×3 + 1×1，48 通道）",
     "dilated": "B · CNN + 空洞卷积（单层 dilation=2）",
     "attention": "C · CNN + 轻量通道注意力（SE）",
@@ -187,10 +191,11 @@ def build_network(cfg: dict, n_chan: int) -> nn.Module:
     """按 [arch] 配置构建网络；baseline 返回官方实现本体，避免两套代码漂移。"""
     conf = arch_cfg(cfg)
     variant = conf["variant"]
-    if variant == "baseline":
+    if variant == "baseline" or variant in BLOCKS:
         import model as up_model  # 官方实现；由 engine 在导入前注入 upstream 路径
 
-        return up_model.network(n_chan)
+        backbone = up_model.network(n_chan)
+        return backbone if variant == "baseline" else ModuleCNN(backbone, variant)
     if variant == "dilated":
         return DilatedCNN(n_chan, dilated_layers=conf["dilated_layers"], dilation=conf["dilation"])
     if variant == "attention":
@@ -211,7 +216,7 @@ def describe_arch(cfg: dict) -> dict[str, Any]:
     return {
         "variant": conf["variant"],
         "label": ARCH_LABELS.get(conf["variant"], conf["variant"]),
-        "receptive_field": receptive_field(layers) if conf["variant"] != "unet" else None,
+        "receptive_field": receptive_field(layers) if conf["variant"] not in ("unet", *BLOCKS) else None,
         "receptive_field_baseline": receptive_field(baseline_layers()),
         "dilated_layers": conf["dilated_layers"] if conf["variant"] == "dilated" else [],
         "dilation": conf["dilation"] if conf["variant"] == "dilated" else 1,
