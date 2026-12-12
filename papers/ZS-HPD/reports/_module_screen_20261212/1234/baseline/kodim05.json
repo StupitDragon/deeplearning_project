@@ -1,0 +1,13 @@
+{
+  "paired": {
+    "noisy": "c8c04bf54f428fbdbecb56c64985dff78bafc8e9f7d82f47a511504422590eb6",
+    "bank": "a07e10f86e31b753a305dec3fed4f20519d4e3d21a0733edf7c72d2bc243554f",
+    "initial_cnn": "25b66ef3633dbb80819c3087ce3a7764ab55448f0f2e691ad5a308cf08bef7f1",
+    "clean": "839bef809311d05f20323ec4dac0e38e2d808837ce7e39ddcdbba24334b7f676",
+    "final_rng": "9272b82d9628d57cdc5f667dbce5b7fa158d172ebc7c7826a44f8ce095d6e920"
+  },
+  "psnr": 27.122418753043654,
+  "ssim": 0.8748847842216492,
+  "prediction": "81a3074cfffcd2ec08d58c3bac51781765d6b065b3030879ee2599d236dd20cf",
+  "scale": null
+}
