@@ -199,8 +199,14 @@ def main():
     summary = {
         "gaussian_s50": g,
         "poisson_l50": p,
-        "note": "H5 只对裁幅高斯，泊松拆分只对泊松计数；三者不能同时套在同一个噪声模型上。",
+        "note": "H5 只对裁幅高斯，泊松拆分只对泊松计数；三者不能同时套在同一个噪声模型上。poisson_l50 是单次拆分+增益的后处理口径；poisson_sameinput_consensus 是固定同噪声图的新训练 K=3 口径。",
     }
+    cons_path = OUT / "summary_poisson_consensus.json"
+    if cons_path.exists():
+        pc = json.loads(cons_path.read_text(encoding="utf-8"))
+        summary["poisson_sameinput_consensus"] = {
+            k: v for k, v in pc.items() if k != "rows"
+        }
     (OUT / "summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )

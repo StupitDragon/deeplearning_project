@@ -839,5 +839,29 @@
       }
     ]
   },
-  "note": "H5 只对裁幅高斯，泊松拆分只对泊松计数；三者不能同时套在同一个噪声模型上。"
+  "note": "H5 只对裁幅高斯，泊松拆分只对泊松计数；三者不能同时套在同一个噪声模型上。poisson_l50 是单次拆分+增益的后处理口径；poisson_sameinput_consensus 是固定同噪声图的新训练 K=3 口径。",
+  "poisson_sameinput_consensus": {
+    "images": 24,
+    "baseline_orig0_psnr": 29.963797075340153,
+    "baseline_orig0_ssim": 0.8491317058602968,
+    "split0_psnr": 30.76891880362844,
+    "split0_ssim": 0.8664727434515953,
+    "cons_psnr": 31.02720705477651,
+    "cons_gain_psnr": 31.080757468917408,
+    "single_new_mean_psnr": 30.78862535581206,
+    "cons_gain_ssim": 0.8729506134986877,
+    "delta_split0": 0.8051217282882895,
+    "delta_cons": 1.0634099794363527,
+    "delta_cons_gain": 1.1169603935772543,
+    "gain_over_split0": 0.31183866528896464,
+    "cons_over_new_single": 0.23858169896444745,
+    "gain_over_new_single": 0.292132113105349,
+    "wins_over_orig0": 24,
+    "wins_gain_over_split0": 24,
+    "min_delta": 0.18473534208996512,
+    "max_delta": 3.7012547450775415,
+    "median_delta": 0.9971678998543396,
+    "mean_without_kodim18": 1.0045997695989808,
+    "max_run0_vs_pkg_seed0": 0.2855747938156128
+  }
 }
