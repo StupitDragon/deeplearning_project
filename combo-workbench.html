@@ -269,6 +269,7 @@
           <tr><td>X</td><td>主实验 / 跨噪声 / 新种子 / McMaster</td><td>72 / 216 / 72 / 54</td><td><span class="pill">done</span></td><td>σ25 +0.2553；σ10/25/50 72/72；McMaster +0.1934</td></tr>
           <tr><td>X</td><td>评估侧</td><td>LOOCV / 置换 / g / 平坦区</td><td><span class="pill">done</span></td><td>p&lt;5e−5；平坦区 HF 噪声 +2.05%</td></tr>
           <tr><td>H5</td><td>Kodak 07–24 / McMaster</td><td>18×3 / 18×1</td><td><span class="pill">done</span></td><td>+0.6542 dB（51/54）；+2.4351 dB（18/18）</td></tr>
+          <tr><td>H5</td><td>σ=10/25/50 扫描（本次）</td><td>24×3×3 后处理</td><td><span class="pill">done</span></td><td>X+H5 +0.398/+0.455/+0.939，24/24</td></tr>
           <tr><td>泊松</td><td>原包 λ10/25/50，orig vs split</td><td>24×3×2×3 = 432</td><td><span class="pill">done</span></td><td>+0.2122 / +0.4995 / +0.8047</td></tr>
           <tr><td>泊松</td><td>同图 K=3（本次新增）</td><td>24×3 = 72</td><td><span class="pill">done</span></td><td>共识 +0.2386；加高频总 +1.1170，24/24</td></tr>
           <tr><td>组合</td><td>高斯 X+H5 / 泊松 K=3+HF</td><td>后处理 / 72 新训练</td><td><span class="pill">done</span></td><td>+0.9386 / +1.1170；两者 24/24</td></tr>
@@ -418,7 +419,7 @@
         ? '<b>X：</b>同一张 σ=50 噪声图独立训 3 次，只变 init/bank/RNG；平均后加 g=1.05 高频增益。<br><b>H5：</b>裁幅高斯均值逆 LUT，σ=50。<br><b>指标：</b>3 次单跑均值配对；图为 run 1。'
         : '<b>泊松：</b>同坐标二项拆分；本次新跑 24×3 次同图训练，只变 init/bank/RNG。<br><b>增益：</b>拆分 +0.8051；共识 +0.2386；高频 +0.0536。<br><b>H5：</b>不适用泊松计数。';
       var links = e.id==='gaussian'
-        ? [['README / 结论','deliverables/combo-innovations-2026-12-13/README.md'],['汇总 JSON','deliverables/combo-innovations-2026-12-13/summary.json'],['逐图 CSV','deliverables/combo-innovations-2026-12-13/per_image_gaussian.csv']]
+        ? [['README / 结论','deliverables/combo-innovations-2026-12-13/README.md'],['σ 扫描 / 曲线','deliverables/combo-innovations-2026-12-13/sigma_sweep/README.md'],['汇总 JSON','deliverables/combo-innovations-2026-12-13/summary.json'],['逐图 CSV','deliverables/combo-innovations-2026-12-13/per_image_gaussian.csv']]
         : [['README / 结论','deliverables/combo-innovations-2026-12-13/README.md'],['同图汇总','deliverables/combo-innovations-2026-12-13/summary_poisson_consensus.json'],['逐图 CSV','deliverables/combo-innovations-2026-12-13/per_image_poisson_consensus.csv']];
       $('exp-links').innerHTML=links.map(function(x){return '<a href="'+x[1]+'"><span>'+x[0]+'</span><span>OPEN ↗</span></a>';}).join('');
     }
