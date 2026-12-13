@@ -96,6 +96,24 @@
 - `per_image_poisson_consensus.csv`：24 图的泊松同图共识逐图结果。
 - `analyze_combo.py`：复跑脚本（只读现有预测，写上述文件）。
 - `run_poisson_consensus.py` / `evaluate_poisson_consensus.py`：泊松 24×3 同图训练与评估。
+- `build_web.py`：生成工作台用的 336 张对照图和 `web/data.js`。
+
+## 工程工作台
+
+根目录 `combo-workbench.html` 是可直接打开的交互页：
+
+- 顶部切换“高斯 σ=50 · X+H5”与“泊松 λ=50 · K=3+HF”；
+- 左侧 24 图缩略图选择图像；
+- 中间切换 单次基线 / X 共识 / 共识+增益 / 组合 / H5 单独 / 噪声 / 干净图；
+- 支持拖动分割线对比与并排对比；
+- 右侧显示当前图 PSNR/SSIM/Δ 与 24 图 ΔPSNR 柱状图（可点击切图）；
+- 底部是实验清单和训练计数。
+
+支持深链接，例如：
+
+```text
+combo-workbench.html?exp=poisson&image=kodim13&variant=combo&mode=side
+```
 
 ```bash
 .venv-zshpd/Scripts/python.exe deliverables/combo-innovations-2026-12-13/analyze_combo.py
