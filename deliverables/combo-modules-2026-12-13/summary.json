@@ -1,0 +1,85 @@
+{
+  "count": 6,
+  "psnr_baseline": 29.79120925082732,
+  "psnr_combo": 29.711870667571358,
+  "delta_psnr": -0.07933858325596373,
+  "delta_ssim": -0.0018199483553568523,
+  "wins": 1,
+  "degraded": 5,
+  "min_delta": -0.38472854322595396,
+  "max_delta": 0.03371683535730696,
+  "rows": [
+    {
+      "image": "kodim01",
+      "psnr_baseline": 27.521822711856142,
+      "psnr_combo": 27.51536627600219,
+      "delta_psnr": -0.006456435853952058,
+      "ssim_baseline": 0.8264316320419312,
+      "ssim_combo": 0.8272258639335632,
+      "delta_ssim": 0.0007942318916320801,
+      "scale_direction": 0.22124043107032776,
+      "scale_wave": 0.40566274523735046,
+      "scale_simple": -0.20540277659893036
+    },
+    {
+      "image": "kodim02",
+      "psnr_baseline": 31.246753016786265,
+      "psnr_combo": 31.17510489566716,
+      "delta_psnr": -0.07164812111910379,
+      "ssim_baseline": 0.8081254363059998,
+      "ssim_combo": 0.8061350584030151,
+      "delta_ssim": -0.001990377902984619,
+      "scale_direction": 0.11775756627321243,
+      "scale_wave": 0.42461857199668884,
+      "scale_simple": 0.15431572496891022
+    },
+    {
+      "image": "kodim03",
+      "psnr_baseline": 31.787027630283312,
+      "psnr_combo": 31.82074446564062,
+      "delta_psnr": 0.03371683535730696,
+      "ssim_baseline": 0.8637897968292236,
+      "ssim_combo": 0.8636525869369507,
+      "delta_ssim": -0.00013720989227294922,
+      "scale_direction": 0.12019538879394531,
+      "scale_wave": 0.4730151891708374,
+      "scale_simple": 0.14594720304012299
+    },
+    {
+      "image": "kodim04",
+      "psnr_baseline": 33.65043487054061,
+      "psnr_combo": 33.64741132284208,
+      "delta_psnr": -0.0030235476985254195,
+      "ssim_baseline": 0.859172523021698,
+      "ssim_combo": 0.8569418787956238,
+      "delta_ssim": -0.0022306442260742188,
+      "scale_direction": -0.17853157222270966,
+      "scale_wave": -0.55684494972229,
+      "scale_simple": -0.0048759253695607185
+    },
+    {
+      "image": "kodim05",
+      "psnr_baseline": 27.122418753043654,
+      "psnr_combo": 26.7376902098177,
+      "delta_psnr": -0.38472854322595396,
+      "ssim_baseline": 0.8748847842216492,
+      "ssim_combo": 0.8695571422576904,
+      "delta_ssim": -0.00532764196395874,
+      "scale_direction": 0.3890831172466278,
+      "scale_wave": -0.5839197635650635,
+      "scale_simple": 0.16933947801589966
+    },
+    {
+      "image": "kodim06",
+      "psnr_baseline": 27.418798522453933,
+      "psnr_combo": 27.37490683545838,
+      "delta_psnr": -0.043891686995554124,
+      "ssim_baseline": 0.8262879848480225,
+      "ssim_combo": 0.8242599368095398,
+      "delta_ssim": -0.002028048038482666,
+      "scale_direction": 0.2653786838054657,
+      "scale_wave": 0.42865630984306335,
+      "scale_simple": -0.12909775972366333
+    }
+  ]
+}
