@@ -212,7 +212,7 @@ g = {r['image']: r for r in rows if r['arm'] == 'pois_split'}
 1. **补机制隔离实验（最重要）**：同坐标固定拆分、同坐标 Gaussian split、独立泊松重采样（用干净图做 oracle 上界）、损失尺度归一化、匹配损失尺度的空间库基线。至少要能回答“收益来自同坐标、拆分，还是损失变大”。
 2. **修 PAIRED 统计**：按图平均 3 seeds；同时报告 run-level 和 image-level；把分析脚本随包提供。
 3. **加 seeds 和分层报告**：5 seeds；按基线难度分层；报告逐图 bootstrap/CI，避免被 `kodim18`、`kodim13` 两个大增益主导。
-4. **扩大验证面**：全分辨率 Kodak24、McMaster18/SIDD、未知 λ 估计；再谈“方法”而不是“受控现象”。
+4. **扩大验证面**：全分辨率 Kodak24、McMaster/SIDD、未知 λ 估计；再谈“方法”而不是“受控现象”。
 5. **补工程交付**：数据/依赖/config/一键复现/增量日志；λ=25 预测；合并结果文件。
 
 ## 9. 验收判断
