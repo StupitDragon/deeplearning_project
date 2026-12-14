@@ -76,7 +76,7 @@ def train_gaussian(path, level, count):
                     f"缺少噪声缓存 {filename}")
             for kind in ("clean", "noisy", "denoised"):
                 require((run / "outputs" / kind / filename).is_file(), f"输出缺失 {run} {filename}")
-    subprocess.run([sys.executable, "-B", "-u", str(GAUSSIAN), "--data", str(DATA),
+    subprocess.run([sys.executable, "-X", "utf8", "-B", "-u", str(GAUSSIAN), "--data", str(DATA),
                     "--out", str(path), "--level", str(level), "--limit", str(count),
                     "--seeds", ",".join(map(str, SEEDS)), "--reuse"], cwd=ROOT, check=True)
 
@@ -132,14 +132,24 @@ def train_poisson(path, level, count):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("check", "smoke", "run"), nargs="?", default="check")
+    parser.add_argument("mode", choices=("check", "smoke", "run", "all"), nargs="?", default="check")
     parser.add_argument("--jobs", nargs="+", choices=JOBS)
     args = parser.parse_args()
     hashes = inspect_inputs()
     require(torch.cuda.is_available(), "需要 CUDA")
     print(f"{torch.__version__} / {torch.cuda.get_device_name(0)} / McMaster18 / σ25 54 份预测")
     print("高斯 108 次 + 泊松 216 次，均为 1500 步。")
-    if args.mode == "check":
+    if args.mode in ("check", "all") and args.jobs:
+        parser.error("--jobs 只能用于 smoke 或 run")
+    if args.mode in ("check", "all"):
+        # 先校验历史结果。试跑和正式运行均独立评分，任一步出错就停止。
+        command = [sys.executable, "-X", "utf8", "-B", "-u"]
+        evaluate = command + [str(HERE / "evaluate_matrix.py")]
+        subprocess.run(evaluate + ["check"], cwd=ROOT, check=True)
+        if args.mode == "all":
+            for mode, scoring in (("smoke", "smoke"), ("run", "full")):
+                subprocess.run(command + [str(HERE / "run_matrix.py"), mode], cwd=ROOT, check=True)
+                subprocess.run(evaluate + [scoring], cwd=ROOT, check=True)
         return
     smoke = args.mode == "smoke"
     count = 1 if smoke else len(NAMES)
