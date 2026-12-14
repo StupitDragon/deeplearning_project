@@ -56,7 +56,9 @@ def gaussian(path, name, gt, level):
 
 def poisson(path, name, level):
     noisy = read_array(path / f"{name}_noisy.npy")
-    require(noisy.min() >= 0 and np.array_equal(np.rint(noisy * level) / level, noisy),
+    # GPU 的浮点除法会产生舍入误差，检查还原后的计数。
+    counts = noisy * level
+    require(noisy.min() >= 0 and np.max(np.abs(counts - np.rint(counts))) < 2e-5,
             f"计数异常 {path} {name}")
     preds = [read_array(path / f"{name}_s{sd}_{arm}_pred.npy")[0] for sd, arm in ARMS]
     require(all(0 <= x.min() and x.max() <= 1 for x in preds), f"预测越界 {path} {name}")

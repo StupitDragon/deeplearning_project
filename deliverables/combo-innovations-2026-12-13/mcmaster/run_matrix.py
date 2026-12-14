@@ -109,7 +109,7 @@ def train_poisson(path, level, count):
             y = poisson.add_noise(gt, "poisson", level)
             save_array(noise, y.cpu().numpy())
         counts = (y * level).round()
-        require(torch.equal(counts / level, y) and y.min() >= 0, f"泊松输入异常 {name}")
+        require((y * level - counts).abs().max() < 2e-5 and y.min() >= 0, f"泊松输入异常 {name}")
         ds = poisson.tools.content_aware_downsample_larger_region(y)
         for (sd, arm), dest in zip(ARMS, files):
             if dest.exists():
