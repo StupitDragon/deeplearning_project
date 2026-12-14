@@ -10,7 +10,7 @@
 
 \begin{figure}[H]
 \centering
-\fbox{\parbox[c][4.5cm][c]{0.92\linewidth}{\centering 图 1 占位：ZS-HPD + 四个增强的流程图\\待用 TikZ 绘制：输入 $y$ $\rightarrow$ 高斯分支（3 次训练 $\rightarrow$ 共识 $\rightarrow$ 增益 $\rightarrow$ H5）\\或泊松分支（3 次计数拆分训练 $\rightarrow$ 共识 $\rightarrow$ 增益）}}
+\includegraphics[width=\linewidth]{figures/pipeline.png}
 \caption{两条噪声特定的组合流程。H5 只接高斯分支，泊松拆分只接泊松分支。}
 \label{fig:pipeline}
 \end{figure}
@@ -27,7 +27,7 @@
   \bar{x} = \frac{1}{3}\sum_{k=1}^{3}\hat{x}_k.
   \label{eq:consensus}
 \end{equation}
-由于三个模型看到的是同一张噪声图，共识不会引入额外的噪声实例，也不会改变部署时的输入要求；推理时仍然只需要一次前向（三个模型可以离线训练、部署时只保留平均后的输出，或保留三个轻量模型取平均）。
+由于三个模型看到的是同一张噪声图，共识不会引入额外的噪声实例，也不会改变部署时的输入要求；但推理时仍需要三个模型各做一次前向（可以并行），因此计算量约为单模型的 $3$ 倍。
 
 \subsection{高频增益}
 
@@ -120,4 +120,4 @@ $m_\sigma(a)$ 在 $[0,1]$ 上单调，因此可以数值求逆。H5 校正定义
 \end{algorithmic}
 \end{algorithm}
 
-两条组合的训练成本约为单次 ZS-HPD 的 $3$ 倍；推理成本与单模型相同。H5 只增加一个逐通道 LUT，高频增益只增加一次 FFT/IFFT。网络参数量为 $126{,}195$，与基线一致。
+两条组合的训练与推理成本都约为单次 ZS-HPD 的 $3$ 倍（$K=3$ 次训练/前向）；H5 只增加一个逐通道 LUT，高频增益只增加一次 FFT/IFFT。单模型参数量为 $126{,}195$，与基线一致。
