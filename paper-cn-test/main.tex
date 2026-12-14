@@ -1,6 +1,6 @@
-\documentclass[UTF8,10pt,a4paper]{ctexart}
+\documentclass[UTF8,10pt,twocolumn,letterpaper,fontset=fandol]{ctexart}
 
-\usepackage[margin=2.4cm]{geometry}
+\usepackage[letterpaper,top=1in,bottom=1.125in,left=0.8125in,right=0.8125in,columnsep=0.3125in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
@@ -12,14 +12,24 @@
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{enumitem}
+\usepackage{titlesec}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 
-\title{零样本图像去噪的即插即用增强：一项实证研究}
-\author{作者姓名\\单位\\\texttt{email@example.com}}
-\date{2026 年 12 月}
+\titleformat{\section}{\fontsize{12}{14}\selectfont\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\fontsize{11}{13}\selectfont\bfseries}{\thesubsection}{0.6em}{}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
 
 \begin{document}
-\maketitle
+\twocolumn[%
+  \begin{center}
+    {\fontsize{14}{17}\selectfont\bfseries 零样本图像去噪的即插即用增强：一项实证研究\par}
+    \vspace{0.7em}
+    {\large 作者姓名\quad 单位\quad \texttt{email@example.com}\par}
+    \vspace{0.9em}
+  \end{center}
+]
 
 \input{sections/00_abstract}
 \input{sections/01_intro}

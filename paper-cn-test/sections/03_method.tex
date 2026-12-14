@@ -8,12 +8,12 @@
 
 整体流程如图~\ref{fig:pipeline} 所示：高斯分支在三次训练后做共识、增益和 H5；泊松分支在三次计数拆分训练后做共识和增益。两条分支共享同一个 ZS-HPD 网络和损失，只在输入构造与输出后处理上不同。
 
-\begin{figure}[H]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/pipeline.png}
+\includegraphics[width=\textwidth]{figures/pipeline.png}
 \caption{两条噪声特定的组合流程。H5 只接高斯分支，泊松拆分只接泊松分支。}
 \label{fig:pipeline}
-\end{figure}
+\end{figure*}
 
 \subsection{同图 $K=3$ 共识}
 

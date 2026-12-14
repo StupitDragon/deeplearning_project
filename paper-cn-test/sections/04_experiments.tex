@@ -10,7 +10,7 @@
 
 表~\ref{tab:main} 汇总了两个数据集六个档位的结果。12 组 PSNR 全部为正；Kodak24 每组 24/24 胜，McMaster18 每组 18/18 胜。高斯侧，Kodak24 从 $\sigma=10$ 的 $+0.3980$ dB 上升到 $\sigma=50$ 的 $+0.9386$ dB，McMaster18 从 $+0.2763$ dB 上升到 $+2.7679$ dB；泊松侧，Kodak24 从 $\lambda=10$ 的 $+0.6062$ dB 上升到 $\lambda=50$ 的 $+1.1170$ dB，McMaster18 从 $+0.3929$ dB 上升到 $+0.7723$ dB。
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \caption{两个数据集六个噪声档的主结果。胜图按 PSNR 统计；95\% CI 为按图 bootstrap。}
 \label{tab:main}
@@ -35,24 +35,24 @@ McMaster18 & p25 & 30.2183 & 30.7348 & +0.5165 & +0.0159 & 18/18 & [0.3838, 0.67
 McMaster18 & p50 & 31.6035 & 32.3758 & +0.7723 & +0.0155 & 18/18 & [0.5482, 1.0416] \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 SSIM 的变化方向与 PSNR 基本一致，但低噪声高斯上的胜图数略少：McMaster18 g10 为 13/18，g25 为 17/18；Kodak24 p10 为 23/24。其余组 SSIM 全胜。这说明 PSNR 增益并不总是伴随 SSIM 增益，低噪声下高频增益的锐化效果需要更细的感知评价。
 
 逐图分布如图~\ref{fig:per_image} 所示：所有组的箱体都在 0 dB 以上，少数离群点对应高增益图，说明均值提升不是由单张图主导的。
 
-\begin{figure}[H]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.98\linewidth]{figures/per_image_delta.png}
+\includegraphics[width=\textwidth]{figures/per_image_delta.png}
 \caption{12 组逐图 $\Delta$PSNR 分布。箱线图给出中位数、四分位数和离群点；虚线为 0 dB。}
 \label{fig:per_image}
-\end{figure}
+\end{figure*}
 
 \subsection{跨数据集分析}
 
 表~\ref{tab:cross} 按档位比较两个数据集的 $\Delta$PSNR。高斯侧，McMaster18 的 g25/g50 增益约为 Kodak24 的 $2.69\times$ 和 $2.95\times$；泊松侧，McMaster18 的增益约为 Kodak24 的 $0.62$–$0.69\times$。两个数据集六档的平均增益分别为 $+0.7250$ dB 和 $+0.9921$ dB。
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \caption{跨数据集对比。差值为 McMaster18 $-$ Kodak24。}
 \label{tab:cross}
@@ -71,27 +71,27 @@ p50 & +1.1170 & +0.7723 & $-$0.3446 & 0.69$\times$ \\
 平均 & +0.7250 & +0.9921 & +0.2671 & 1.37$\times$ \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 图~\ref{fig:gain} 给出增益随噪声强度的变化趋势。高斯侧两条曲线都随 $\sigma$ 上升，McMaster18 在 $\sigma=25/50$ 上明显更陡；泊松侧两条曲线都随 $\lambda$ 上升，但 Kodak24 的绝对增益更高。值得注意的是，同噪声族内的跨数据集趋势高度一致：高斯侧的 Pearson 相关系数为 $0.958$，泊松侧为 $0.990$。这说明“噪声越强、组合收益越大”的规律可以跨数据集复现，绝对幅度则与图像内容、裁幅比例和基线 PSNR 有关。
 
 一个可能的解释是：McMaster18 的中心裁幅中包含较多高动态/接近饱和的区域，裁幅高斯噪声在这些区域的均值偏差更明显，因此 H5 在 g25/g50 上的收益更大；Kodak24 的纹理更丰富，泊松计数拆分带来的独立视图更充分，因此在 p10/p25/p50 上的绝对增益更高。另一个不可忽略的因素是基线 PSNR：McMaster18 在 p50 上的基线为 $31.60$ dB，高于 Kodak24 的 $29.96$ dB，提升空间本身更小。上述解释目前只是基于观测的假设，尚未通过逐区域统计或真实裁幅比例分析验证。
 
-\begin{figure}[H]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.98\linewidth]{figures/gain_vs_level.png}
+\includegraphics[width=\textwidth]{figures/gain_vs_level.png}
 \caption{两个数据集的增益随噪声强度变化。左：高斯；右：泊松。}
 \label{fig:gain}
-\end{figure}
+\end{figure*}
 
 图~\ref{fig:qual} 给出两个代表性样例。高斯 $\sigma=50$ 的 \texttt{kodim20} 在基线中仍可见明显噪声，组合后边缘和文字更干净；泊松 $\lambda=50$ 的 \texttt{kodim18} 在组合后珍珠项链和背景纹理更稳定。定性结果与表~\ref{tab:main} 的定量增益方向一致。
 
-\begin{figure}[H]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.98\linewidth]{figures/qualitative.png}
+\includegraphics[width=\textwidth]{figures/qualitative.png}
 \caption{定性对比。上：Kodak24 高斯 $\sigma=50$（\texttt{kodim20}）；下：Kodak24 泊松 $\lambda=50$（\texttt{kodim18}）。从左到右：噪声图、基线、组合、干净图。}
 \label{fig:qual}
-\end{figure}
+\end{figure*}
 
 \subsection{消融实验}
 
@@ -105,7 +105,7 @@ p50 & +1.1170 & +0.7723 & $-$0.3446 & 0.69$\times$ \\
 
 泊松侧的结论是：拆分单次、K=3 共识、共识+HF 在 $\lambda=10/25/50$ 上分别为 $+0.2684/+0.6309/+0.6062$、$+0.5371/+0.8152/+0.8348$、$+0.8051/+1.0634/+1.1170$ dB。共识是拆分之后的主要增益；高频增益在 $\lambda=10$ 为负（$-0.0247$ dB），在 $\lambda=25/50$ 为正（$+0.0196/+0.0536$ dB）。
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \caption{主要消融结果（Kodak24，高斯 $\sigma=50$ 除 H5 扫描外）。}
 \label{tab:ablation}
@@ -123,7 +123,7 @@ H5 扫描 & $\sigma=10/25/50$ 的 X+H5 & +0.3980 / +0.4552 / +0.9386 \\
 泊松 $\lambda=50$ & 拆分 / 共识 / +HF & +0.8051 / +1.0634 / +1.1170 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{统计分析与失败案例}
 
@@ -135,7 +135,7 @@ H5 扫描 & $\sigma=10/25/50$ 的 X+H5 & +0.3980 / +0.4552 / +0.9386 \\
 
 表~\ref{tab:efficiency} 汇总了单模型与组合的计算开销。单模型参数量为 $126{,}195$；在 RTX 5070 Ti Laptop、256$\times$256 输入下，单次 ZS-HPD 训练约需 $17$–$24$ s，训练峰值显存约 $178$ MB。由于两条组合都需要 $K=3$ 次训练和 $3$ 次前向，训练/推理成本约为单模型的 $3$ 倍；H5 和增益只增加很小的后处理开销。
 
-\begin{table}[H]
+\begin{table}[t]
 \centering
 \caption{单模型与组合的计算开销（RTX 5070 Ti Laptop，256$\times$256）。}
 \label{tab:efficiency}

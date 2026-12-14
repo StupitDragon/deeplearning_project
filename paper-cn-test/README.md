@@ -2,6 +2,8 @@
 
 这是 `paper-cn-test/`，用于先写中文内容，不改动 `author-kit-CVPR2027-v1-latex/` 原模板。
 
+版式已按原论文调整为：Letter 纸、10pt、双栏；正文 10pt、章节标题 12/11pt、图表标题 9pt；中文用 Fandol 宋体类衬线字体（Overleaf 的 XeLaTeX 环境自带）。
+
 ## 编译
 
 本机当前未检测到 `xelatex`/`latexmk`。建议：
@@ -33,6 +35,6 @@ paper-cn-test/
 
 ## 说明
 
-- 这是**内容初稿**，采用单栏中文排版，便于修改；最终投稿版再迁移到 CVPR 2027 双栏模板。
-- 图表暂用占位框；后续可从 `deliverables/combo-innovations-2026-12-13/mcmaster/results/` 生成。
+- 这是**中文双栏初稿**，版式接近 CVPR；最终投稿版再迁移到 CVPR 2027 官方模板。
+- 图 1–4 已生成在 `figures/`；后续如调整版式，可用 `make_pipeline.py` 和 `make_figures.py` 重新生成。
 - 所有数字来自 `results/matrix.csv` 与 `results/per_image.csv`。
