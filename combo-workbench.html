@@ -255,10 +255,10 @@
 </main>
 
 <section class="panel inventory" id="inventory">
-  <div class="panel-head"><span>实验清单 / Experiment Inventory</span><span>约 1132 次训练</span></div>
+  <div class="panel-head"><span>实验清单 / Experiment Inventory</span><span>约 1180 次训练</span></div>
   <div class="inv-body">
     <div class="inv-grid">
-      <div class="inv-kpi"><div class="k">X 训练</div><div class="v">414</div></div>
+      <div class="inv-kpi"><div class="k">X 训练</div><div class="v">462</div></div>
       <div class="inv-kpi"><div class="k">H5 训练</div><div class="v">72</div></div>
       <div class="inv-kpi"><div class="k">泊松训练</div><div class="v">646</div></div>
     </div>
@@ -270,6 +270,7 @@
           <tr><td>X</td><td>评估侧</td><td>LOOCV / 置换 / g / 平坦区</td><td><span class="pill">done</span></td><td>p&lt;5e−5；平坦区 HF 噪声 +2.05%</td></tr>
           <tr><td>H5</td><td>Kodak 07–24 / McMaster</td><td>18×3 / 18×1</td><td><span class="pill">done</span></td><td>+0.6542 dB（51/54）；+2.4351 dB（18/18）</td></tr>
           <tr><td>H5</td><td>σ=10/25/50 扫描（本次）</td><td>24×3×3 后处理</td><td><span class="pill">done</span></td><td>X+H5 +0.398/+0.455/+0.939，24/24</td></tr>
+          <tr><td>高斯</td><td>K=5 消融（本次新增）</td><td>2 runs × 24 = 48</td><td><span class="pill">done</span></td><td>K3 +0.957；K5 +1.005（5-run 基线）</td></tr>
           <tr><td>泊松</td><td>原包 λ10/25/50，orig vs split</td><td>24×3×2×3 = 432</td><td><span class="pill">done</span></td><td>+0.2122 / +0.4995 / +0.8047</td></tr>
           <tr><td>泊松</td><td>同图 K=3（本次新增）</td><td>24×3 = 72</td><td><span class="pill">done</span></td><td>共识 +0.2386；加高频总 +1.1170，24/24</td></tr>
           <tr><td>泊松</td><td>λ=10/25 扫描（本次新增）</td><td>λ25 96 + λ10 46</td><td><span class="pill">done</span></td><td>+0.6062 / +0.8348；λ10 HF 为负</td></tr>
@@ -277,7 +278,7 @@
         </tbody>
       </table>
     </div>
-    <p style="font-size:9.5px;color:var(--faint);margin:9px 0 0">口径：X 414 不含 K 曲线/种子组合；泊松 646 = 原包 432 + λ50 共识 72 + λ25/10 扫描 142；H5 不含开发试跑。三项核心训练合计约 1132 次。</p>
+    <p style="font-size:9.5px;color:var(--faint);margin:9px 0 0">口径：X 462 = 原 414 + K=5 补 48；泊松 646 = 原包 432 + λ50 共识 72 + λ25/10 扫描 142；H5 不含开发试跑。三项核心训练合计约 1180 次。</p>
   </div>
 </section>
 
@@ -420,7 +421,7 @@
         ? '<b>X：</b>同一张 σ=50 噪声图独立训 3 次，只变 init/bank/RNG；平均后加 g=1.05 高频增益。<br><b>H5：</b>裁幅高斯均值逆 LUT，σ=50。<br><b>指标：</b>3 次单跑均值配对；图为 run 1。'
         : '<b>泊松：</b>同坐标二项拆分；本次新跑 24×3 次同图训练，只变 init/bank/RNG。<br><b>增益：</b>拆分 +0.8051；共识 +0.2386；高频 +0.0536。<br><b>H5：</b>不适用泊松计数。';
       var links = e.id==='gaussian'
-        ? [['README / 结论','deliverables/combo-innovations-2026-12-13/README.md'],['σ 扫描 / 曲线','deliverables/combo-innovations-2026-12-13/sigma_sweep/README.md'],['汇总 JSON','deliverables/combo-innovations-2026-12-13/summary.json'],['逐图 CSV','deliverables/combo-innovations-2026-12-13/per_image_gaussian.csv']]
+        ? [['README / 结论','deliverables/combo-innovations-2026-12-13/README.md'],['K/g 消融','deliverables/combo-innovations-2026-12-13/gaussian_ablation/README.md'],['σ 扫描 / 曲线','deliverables/combo-innovations-2026-12-13/sigma_sweep/README.md'],['汇总 JSON','deliverables/combo-innovations-2026-12-13/summary.json'],['逐图 CSV','deliverables/combo-innovations-2026-12-13/per_image_gaussian.csv']]
         : [['README / 结论','deliverables/combo-innovations-2026-12-13/README.md'],['λ 扫描 / 曲线','deliverables/combo-innovations-2026-12-13/lambda_sweep/README.md'],['同图汇总','deliverables/combo-innovations-2026-12-13/summary_poisson_consensus.json'],['逐图 CSV','deliverables/combo-innovations-2026-12-13/per_image_poisson_consensus.csv']];
       $('exp-links').innerHTML=links.map(function(x){return '<a href="'+x[1]+'"><span>'+x[0]+'</span><span>OPEN ↗</span></a>';}).join('');
     }
