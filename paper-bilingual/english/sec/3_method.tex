@@ -1,0 +1,124 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Preliminaries}
+
+Let $x\in[0,1]^{H\times W\times 3}$ be the clean image and $y$ the noisy observation. Zero-shot denoising aims to train a network $F_\theta$ using only $y$, so that $\hat{x}=F_\theta(y)$ is close to $x$. ZS-HPD constructs pseudo samples from $y$ with a local-prior-guided downsampler $S_d$ and a global-prior-guided random sampler $S_r$, and trains $F_\theta$ with a spectral weighted loss. We keep the network, $S_d$, $S_r$, and SWL unchanged; only the number of training runs and the output combination are modified.
+
+The baseline is a single ZS-HPD run with the same code and the same noise realization. All gains are paired per image against this baseline, so we do not use numbers from the original paper table as the baseline.
+
+The overall pipeline is shown in Fig.~\ref{fig:pipeline}: the Gaussian branch performs three training runs, consensus, high-frequency gain, and H5; the Poisson branch performs three count-split training runs, consensus, and high-frequency gain. Both branches share the same ZS-HPD network and loss, and differ only in input construction and output post-processing.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/pipeline.png}
+\caption{Two noise-specific combinations. H5 is only attached to the Gaussian branch, and count splitting is only attached to the Poisson branch.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Same-Noise $K=3$ Consensus}
+
+For the same noisy image $y$, we train three networks with three different training seeds. Only the initialization, pixel-bank sampling stream, and training random stream change; the noise realization is fixed:
+\begin{equation}
+  \hat{x}_k = F_{\theta_k}(y), \qquad k=1,2,3.
+  \label{eq:runs}
+\end{equation}
+The consensus output is
+\begin{equation}
+  \bar{x} = \frac{1}{3}\sum_{k=1}^{3}\hat{x}_k.
+  \label{eq:consensus}
+\end{equation}
+Because all three models see the same noisy image, consensus does not introduce additional noise realizations and does not change the input requirement. However, inference still requires three forward passes (which can be parallelized), so the cost is about $3\times$ that of a single model.
+
+\subsection{High-Frequency Gain}
+
+Denoising networks often suppress high-frequency details together with noise. We add a small Gaussian high-pass component to the consensus output:
+\begin{equation}
+  \tilde{x} = \mathrm{clip}\left(\bar{x} + (g-1)\,H(\bar{x}),\,0,\,1\right),
+  \label{eq:gain}
+\end{equation}
+where $H(\cdot)$ is a Gaussian high-pass filter,
+\begin{equation}
+  H(z) = z - \mathcal{F}^{-1}\left(\mathcal{F}(z)\cdot
+  \exp\left(-2\pi^2 s^2(f_x^2+f_y^2)\right)\right),
+  \label{eq:hp}
+\end{equation}
+with $s=1.5$ pixels and $g=1.05$. The value of $g$ is selected from a sweep at $\sigma=50$ and kept fixed for $\sigma=10/25/50$ to avoid tuning on the test set.
+
+\subsection{H5 Clipped-Gaussian Correction}
+
+The clipped Gaussian noise model is
+\begin{equation}
+  y = \mathrm{clip}(x+n,\,0,\,1), \qquad n\sim\mathcal{N}(0,\sigma^2).
+  \label{eq:clipped}
+\end{equation}
+Let $\phi(\cdot)$ and $\Phi(\cdot)$ denote the standard normal density and CDF. For a clean signal $a\in[0,1]$, the expected observation is
+\begin{multline}
+  m_\sigma(a) = a\left[\Phi\left(\frac{1-a}{\sigma}\right)-\Phi\left(-\frac{a}{\sigma}\right)\right] \\
+  + \sigma\left[\phi\left(-\frac{a}{\sigma}\right)-\phi\left(\frac{1-a}{\sigma}\right)\right]
+  + 1-\Phi\left(\frac{1-a}{\sigma}\right).
+  \label{eq:clipped_mean}
+\end{multline}
+Since $m_\sigma(a)$ is monotone on $[0,1]$, it can be inverted numerically. H5 is defined as
+\begin{equation}
+  \hat{x} = m_\sigma^{-1}(\tilde{x}),
+  \label{eq:h5}
+\end{equation}
+implemented as a lookup table over $[0,1]$ with linear interpolation. H5 is only defined for clipped Gaussian noise; it has no corresponding observation model for Poisson counts and therefore cannot follow the Poisson combination.
+
+\subsection{Poisson Count Splitting}
+
+A Poisson observation can be written as
+\begin{equation}
+  y = \frac{K}{\lambda}, \qquad K\sim\mathrm{Poisson}(\lambda x).
+  \label{eq:poisson}
+\end{equation}
+With $p=0.5$, we split the total count $K$ as
+\begin{equation}
+  K_1\sim\mathrm{Binomial}(K,p), \qquad K_2=K-K_1,
+  \label{eq:split}
+\end{equation}
+\begin{equation}
+  y_1=\frac{K_1}{\lambda p}, \qquad y_2=\frac{K_2}{\lambda(1-p)}.
+  \label{eq:split_views}
+\end{equation}
+Given the clean signal $x$, $y_1$ and $y_2$ are conditionally independent, so $(y_1,y_2)$ can serve as a Noise2Noise training pair for ZS-HPD. For three split seeds, we obtain three predictions $\hat{x}_1,\hat{x}_2,\hat{x}_3$, take their consensus, and apply the high-frequency gain in Eq.~\eqref{eq:gain}. This combination cannot use H5 because the clipped model does not apply to Poisson counts.
+
+\subsection{Algorithms and Complexity}
+
+Algorithms~\ref{alg:gaussian} and~\ref{alg:poisson} summarize the two combinations.
+
+\begin{algorithm}[t]
+\caption{Gaussian combination: consensus + gain + H5}
+\label{alg:gaussian}
+\begin{algorithmic}[1]
+\Require Noisy image $y$, noise level $\sigma$, training seeds $\{s_1,s_2,s_3\}$
+\Ensure Denoised output $\hat{x}$
+\For{$k=1$ to $3$}
+  \State Train ZS-HPD on $y$ with seed $s_k$ to obtain $\hat{x}_k=F_{\theta_k}(y)$
+\EndFor
+\State $\bar{x}\gets \frac{1}{3}\sum_{k=1}^{3}\hat{x}_k$
+\State $\tilde{x}\gets \mathrm{clip}(\bar{x}+(g-1)H(\bar{x}),0,1)$
+\State $\hat{x}\gets m_\sigma^{-1}(\tilde{x})$
+\State \Return $\hat{x}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{Poisson combination: count splitting + consensus + gain}
+\label{alg:poisson}
+\begin{algorithmic}[1]
+\Require Noisy image $y$, noise level $\lambda$, split seeds $\{s_1,s_2,s_3\}$
+\Ensure Denoised output $\hat{x}$
+\State $K\gets \mathrm{round}(\lambda y)$
+\For{$k=1$ to $3$}
+  \State Split counts with seed $s_k$ to obtain $(y_{1,k},y_{2,k})$
+  \State Train ZS-HPD on $(y_{1,k},y_{2,k})$ to obtain $\hat{x}_k$
+\EndFor
+\State $\bar{x}\gets \frac{1}{3}\sum_{k=1}^{3}\hat{x}_k$
+\State $\hat{x}\gets \mathrm{clip}(\bar{x}+(g-1)H(\bar{x}),0,1)$
+\State \Return $\hat{x}$
+\end{algorithmic}
+\end{algorithm}
+
+Both combinations cost about $3\times$ a single ZS-HPD run in training and inference ($K=3$ runs/forward passes). H5 adds only a per-channel LUT, and the high-frequency gain adds one FFT/IFFT. The single-model parameter count is $126{,}195$, identical to the baseline.

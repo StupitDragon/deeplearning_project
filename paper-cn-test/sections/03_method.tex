@@ -52,12 +52,12 @@ $s=1.5$ 像素，$g=1.05$。$g$ 由 $\sigma=50$ 的扫描确定，并在 $\sigma
   \label{eq:clipped}
 \end{equation}
 令 $\phi(\cdot)$ 和 $\Phi(\cdot)$ 分别为标准正态的密度和分布函数。给定干净信号 $a\in[0,1]$，观测的期望为
-\begin{equation}
-  m_\sigma(a) = a\left[\Phi\left(\frac{1-a}{\sigma}\right)-\Phi\left(-\frac{a}{\sigma}\right)\right]
+\begin{multline}
+  m_\sigma(a) = a\left[\Phi\left(\frac{1-a}{\sigma}\right)-\Phi\left(-\frac{a}{\sigma}\right)\right] \\
   + \sigma\left[\phi\left(-\frac{a}{\sigma}\right)-\phi\left(\frac{1-a}{\sigma}\right)\right]
   + 1-\Phi\left(\frac{1-a}{\sigma}\right).
   \label{eq:clipped_mean}
-\end{equation}
+\end{multline}
 $m_\sigma(a)$ 在 $[0,1]$ 上单调，因此可以数值求逆。H5 校正定义为
 \begin{equation}
   \hat{x} = m_\sigma^{-1}(\tilde{x}),

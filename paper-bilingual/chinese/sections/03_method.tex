@@ -1,0 +1,123 @@
+\section{方法}
+
+\subsection{预备知识与基线}
+
+记干净图像为 $x\in[0,1]^{H\times W\times 3}$，噪声观测为 $y$。零样本去噪的目标是在不使用外部训练集的情况下，仅利用 $y$ 训练一个去噪网络 $F_\theta$，使其输出 $\hat{x}=F_\theta(y)$ 接近 $x$。ZS-HPD 通过局部先验引导的下采样器 $S_d$ 和全局先验引导的随机采样器 $S_r$ 从 $y$ 中构造伪样本，并用频谱加权损失训练 $F_\theta$。本文保持网络结构、$S_d$、$S_r$ 和 SWL 不变，只改变训练次数与输出组合。
+
+本文的基线是“同代码、同噪声实例、单次训练”的 ZS-HPD 输出。这样所有增益都是相对同一基线、同一张噪声图逐图配对的，避免把原论文表格中的数字直接当作基线。
+
+整体流程如图~\ref{fig:pipeline} 所示：高斯分支在三次训练后做共识、增益和 H5；泊松分支在三次计数拆分训练后做共识和增益。两条分支共享同一个 ZS-HPD 网络和损失，只在输入构造与输出后处理上不同。
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/pipeline.png}
+\caption{两条噪声特定的组合流程。H5 只接高斯分支，泊松拆分只接泊松分支。}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{同图 $K=3$ 共识}
+
+对同一张噪声图 $y$，使用三个不同的训练种子（只改变初始化、像素库采样流和训练随机流，不改变噪声实例）训练三个网络，得到
+\begin{equation}
+  \hat{x}_k = F_{\theta_k}(y), \qquad k=1,2,3.
+  \label{eq:runs}
+\end{equation}
+共识输出定义为
+\begin{equation}
+  \bar{x} = \frac{1}{3}\sum_{k=1}^{3}\hat{x}_k.
+  \label{eq:consensus}
+\end{equation}
+由于三个模型看到的是同一张噪声图，共识不会引入额外的噪声实例，也不会改变部署时的输入要求；但推理时仍需要三个模型各做一次前向（可以并行），因此计算量约为单模型的 $3$ 倍。
+
+\subsection{高频增益}
+
+去噪网络在抑制噪声的同时往往会削弱高频细节。本文在共识输出上叠加一个很小的高斯高通分量：
+\begin{equation}
+  \tilde{x} = \mathrm{clip}\left(\bar{x} + (g-1)\,H(\bar{x}),\,0,\,1\right),
+  \label{eq:gain}
+\end{equation}
+其中 $H(\cdot)$ 是高斯高通滤波，
+\begin{equation}
+  H(z) = z - \mathcal{F}^{-1}\left(\mathcal{F}(z)\cdot
+  \exp\left(-2\pi^2 s^2(f_x^2+f_y^2)\right)\right),
+  \label{eq:hp}
+\end{equation}
+$s=1.5$ 像素，$g=1.05$。$g$ 由 $\sigma=50$ 的扫描确定，并在 $\sigma=10/25/50$ 上保持同一取值，避免按测试集调参。
+
+\subsection{H5 裁幅校正}
+
+裁幅高斯噪声模型为
+\begin{equation}
+  y = \mathrm{clip}(x+n,\,0,\,1), \qquad n\sim\mathcal{N}(0,\sigma^2).
+  \label{eq:clipped}
+\end{equation}
+令 $\phi(\cdot)$ 和 $\Phi(\cdot)$ 分别为标准正态的密度和分布函数。给定干净信号 $a\in[0,1]$，观测的期望为
+\begin{multline}
+  m_\sigma(a) = a\left[\Phi\left(\frac{1-a}{\sigma}\right)-\Phi\left(-\frac{a}{\sigma}\right)\right] \\
+  + \sigma\left[\phi\left(-\frac{a}{\sigma}\right)-\phi\left(\frac{1-a}{\sigma}\right)\right]
+  + 1-\Phi\left(\frac{1-a}{\sigma}\right).
+  \label{eq:clipped_mean}
+\end{multline}
+$m_\sigma(a)$ 在 $[0,1]$ 上单调，因此可以数值求逆。H5 校正定义为
+\begin{equation}
+  \hat{x} = m_\sigma^{-1}(\tilde{x}),
+  \label{eq:h5}
+\end{equation}
+实现上用 $[0,1]$ 上均匀采样的 LUT 加线性插值，计算量为 $O(1)$。H5 只对裁幅高斯噪声有定义；对泊松计数没有对应的观测模型，因此不能接在泊松组合之后。
+
+\subsection{泊松计数拆分}
+
+泊松观测可以写成
+\begin{equation}
+  y = \frac{K}{\lambda}, \qquad K\sim\mathrm{Poisson}(\lambda x).
+  \label{eq:poisson}
+\end{equation}
+取 $p=0.5$，对总计数 $K$ 做二项拆分：
+\begin{equation}
+  K_1\sim\mathrm{Binomial}(K,p), \qquad K_2=K-K_1,
+  \label{eq:split}
+\end{equation}
+\begin{equation}
+  y_1=\frac{K_1}{\lambda p}, \qquad y_2=\frac{K_2}{\lambda(1-p)}.
+  \label{eq:split_views}
+\end{equation}
+在给定干净信号 $x$ 时，$y_1$ 与 $y_2$ 条件独立，因此可以把 $(y_1,y_2)$ 作为 Noise2Noise 训练对，用 ZS-HPD 的损失训练网络。对三个拆分种子得到三个预测 $\hat{x}_1,\hat{x}_2,\hat{x}_3$，先取共识，再叠加式~\eqref{eq:gain} 的高频增益。该组合不能接 H5，因为 H5 的裁幅模型不适用于泊松计数。
+
+\subsection{算法与复杂度}
+
+算法~\ref{alg:gaussian} 和算法~\ref{alg:poisson} 分别给出两条组合的流程。
+
+\begin{algorithm}[H]
+\caption{高斯组合：共识 + 高频增益 + H5}
+\label{alg:gaussian}
+\begin{algorithmic}[1]
+\Require 噪声图 $y$，噪声强度 $\sigma$，训练种子集合 $\{s_1,s_2,s_3\}$
+\Ensure 去噪结果 $\hat{x}$
+\For{$k=1$ to $3$}
+  \State 用种子 $s_k$ 在 $y$ 上训练 ZS-HPD，得到 $\hat{x}_k=F_{\theta_k}(y)$
+\EndFor
+\State $\bar{x}\gets \frac{1}{3}\sum_{k=1}^{3}\hat{x}_k$
+\State $\tilde{x}\gets \mathrm{clip}(\bar{x}+(g-1)H(\bar{x}),0,1)$
+\State $\hat{x}\gets m_\sigma^{-1}(\tilde{x})$
+\State \Return $\hat{x}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{泊松组合：计数拆分 + 共识 + 高频增益}
+\label{alg:poisson}
+\begin{algorithmic}[1]
+\Require 噪声图 $y$，噪声强度 $\lambda$，拆分种子集合 $\{s_1,s_2,s_3\}$
+\Ensure 去噪结果 $\hat{x}$
+\State $K\gets \mathrm{round}(\lambda y)$
+\For{$k=1$ to $3$}
+  \State 用种子 $s_k$ 做二项拆分，得到 $(y_{1,k},y_{2,k})$
+  \State 用 $(y_{1,k},y_{2,k})$ 训练 ZS-HPD，得到 $\hat{x}_k$
+\EndFor
+\State $\bar{x}\gets \frac{1}{3}\sum_{k=1}^{3}\hat{x}_k$
+\State $\hat{x}\gets \mathrm{clip}(\bar{x}+(g-1)H(\bar{x}),0,1)$
+\State \Return $\hat{x}$
+\end{algorithmic}
+\end{algorithm}
+
+两条组合的训练与推理成本都约为单次 ZS-HPD 的 $3$ 倍（$K=3$ 次训练/前向）；H5 只增加一个逐通道 LUT，高频增益只增加一次 FFT/IFFT。单模型参数量为 $126{,}195$，与基线一致。

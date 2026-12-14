@@ -1,0 +1,6 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We studied four plug-and-play enhancements for ZS-HPD: same-noise $K=3$ consensus, high-frequency gain, H5 clipped-Gaussian correction, and Poisson count splitting. Because H5 and count splitting are only defined for clipped Gaussian noise and Poisson counts, respectively, we did not force them into a single ``all-on'' method; instead, we evaluated two noise-specific maximal combinations. On Kodak24 and McMaster18 at six noise levels, all 12 combinations achieve positive PSNR gains, and every image improves over the single-run baseline in PSNR; the largest gains are 2.77 dB for Gaussian and 1.12 dB for Poisson noise. Ablations show that $K=3$ is the consensus knee, $g=1.05$ is near-optimal, H5 contributes most at high noise, and same-noise consensus is the main gain after Poisson splitting.
+
+The limitations are clear: one noise realization per image and level, $256\times256$ center crops, no same-condition SOTA comparison, and no real-world noise validation. Future work will prioritize three directions: same-noise/same-crop comparisons with BM3D, DnCNN, Self2Self, and Pixel2Pixel; validation on real noise such as SIDD \cite{sidd} and PolyU; and variance analysis over training seeds and noise realizations, together with full-resolution and tiled inference.

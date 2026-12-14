@@ -1,0 +1,18 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Why the Gains Differ Across Datasets}
+
+The cross-dataset results show a clear pattern: the Gaussian combination benefits more on McMaster18, while the Poisson combination benefits more on Kodak24. For Gaussian noise, a plausible explanation is that McMaster18 contains more high-dynamic or near-saturated regions in its center crops. In these regions, clipping creates a larger deviation between the expected observation and the clean signal, so the H5 correction has more room to help. This is consistent with the observation that the H5-only gain grows from $+0.0508$ dB at $\sigma=10$ to $+0.6545$ dB at $\sigma=50$.
+
+For Poisson noise, Kodak24 has richer textures, which may make the two conditionally independent count views more informative and allow the split training to learn a better mapping. Baseline headroom is another factor: the McMaster18 p50 baseline is $31.60$ dB, higher than $29.96$ dB on Kodak24, so the same absolute improvement is harder to obtain. Despite these absolute differences, the within-family trends are highly consistent across datasets ($r=0.958$ for Gaussian and $r=0.990$ for Poisson). This supports the view that the proposed combinations capture a genuine noise-level effect rather than a dataset-specific artifact.
+
+\subsection{Deployment Implications}
+
+The first decision in deployment is the noise type. For clipped Gaussian noise, the recommended combination is consensus + high-frequency gain + H5. H5 is most useful when the image has a large dynamic range or many saturated pixels; at low noise levels its gain is small but still non-negative. For Poisson counts, the recommended combination is count splitting + consensus + high-frequency gain. The high-frequency gain should be skipped at very low counts ($\lambda=10$), where it is slightly negative, and enabled at moderate/high counts ($\lambda=25/50$).
+
+The main cost is the $3\times$ training and inference budget. If the budget is tight, $K=2$ is a reasonable compromise: on Kodak24 $\sigma=50$, X+H5 improves from $+0.6543$ dB at $K=1$ to $+0.8890$ dB at $K=2$ and $+0.9567$ dB at $K=3$, so most of the benefit is already obtained with two runs. The choice between $K=2$ and $K=3$ therefore depends on whether the extra $0.07$ dB is worth another full training run.
+
+\subsection{Threats to Validity}
+
+The main threat is the single noise realization per image and level. The three training seeds share the same noisy image, so the reported variance is mainly training variance; noise-realization variance is not measured. A second threat is the fixed $256\times256$ center crop: full-resolution and tiled inference may introduce boundary artifacts that are not visible in the crop. Third, we do not rerun SOTA baselines or real-noise datasets, so the claims are limited to synthetic Gaussian/Poisson noise under the ZS-HPD protocol. Finally, $g$ and the H5 LUT are selected from Kodak24 at $\sigma=50$ and then kept fixed across levels and datasets; this avoids test-set tuning but may be suboptimal for other noise levels. These threats define the scope of the empirical claims and motivate the future work in Section~\ref{sec:conclusion}.

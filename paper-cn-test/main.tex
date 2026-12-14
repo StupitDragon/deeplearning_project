@@ -20,8 +20,14 @@
 \captionsetup{font=small,labelfont=bf}
 \setlength{\parindent}{1em}
 \setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
 
 \begin{document}
+\pagestyle{plain}
 \twocolumn[%
   \begin{center}
     {\fontsize{14}{17}\selectfont\bfseries 零样本图像去噪的即插即用增强：一项实证研究\par}
@@ -36,6 +42,7 @@
 \input{sections/02_related}
 \input{sections/03_method}
 \input{sections/04_experiments}
+\input{sections/05_discussion}
 \input{sections/05_conclusion}
 \input{sections/06_references}
 

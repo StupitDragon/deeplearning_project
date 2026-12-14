@@ -1,0 +1,26 @@
+\section{Introduction}
+\label{sec:intro}
+
+Image denoising is a fundamental low-level vision task. Deep supervised denoisers such as DnCNN and FFDNet have achieved strong results on synthetic and real noise \cite{dncnn,ffdnet}, but they rely on large collections of clean/noisy image pairs. Self-supervised methods reduce this requirement through blind-spot networks, noise-to-noise training, or downsampled pairs \cite{noise2noise,noise2void,n2n_neighbor}. Zero-shot methods go one step further and train a denoiser on the input image itself \cite{bm3d,dip,self2self,zsn2n,pixel2pixel}. This is attractive in medical imaging, remote sensing, and mobile photography, where high-quality training pairs are difficult to obtain.
+
+ZS-HPD is a representative zero-shot method \cite{zshpd}. It constructs pseudo training pairs with a local-prior-guided downsampler $S_d$ and a global-prior-guided random sampler $S_r$, and trains the network with a spectral weighted loss (SWL) that distinguishes low- and high-frequency bands. Compared with methods such as Self2Self, ZS-HPD achieves a better balance between quality and cost. Nevertheless, it still trains one independent model per image: different initializations, pixel-bank sampling streams, and training random streams introduce visible variance. In addition, when the image is clipped to $[0,1]$, the expected noisy observation is not equal to the clean signal, which creates a systematic bias near the black and white ends. Poisson noise has a signal-dependent variance, so training with a Gaussian-oriented objective also leaves performance on the table.
+
+We keep the ZS-HPD network, $S_d$/$S_r$ samplers, and SWL loss unchanged, and study four plug-and-play enhancements:
+\begin{enumerate}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
+  \item \textbf{Same-noise $K=3$ consensus}: train three models on the same noisy image with different seeds and average their outputs to reduce training variance.
+  \item \textbf{High-frequency gain}: add a small Gaussian high-pass component with $g=1.05$ to recover details lost during denoising.
+  \item \textbf{H5 clipped-Gaussian correction}: invert the expected clipped observation function to correct the mean bias near the black and white ends.
+  \item \textbf{Poisson count splitting}: split Poisson counts into two conditionally independent views, construct noise-to-noise pairs, and then apply consensus and high-frequency gain.
+\end{enumerate}
+
+There is an important constraint: H5 is only defined for clipped Gaussian noise, and count splitting is only defined for Poisson counts. Therefore, a single ``all-on'' method is not well-defined. We restrict the study to two noise-specific maximal combinations: consensus + high-frequency gain + H5 for Gaussian noise, and count splitting + consensus + high-frequency gain for Poisson noise. This differs from the original ZS-HPD narrative of one network handling both noise types, but it is more honest for deployment: first identify the noise type, then select the corresponding combination.
+
+Our contributions are as follows:
+\begin{itemize}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
+  \item We systematically evaluate the two combinations on Kodak24 and McMaster18 at six noise levels, producing 252 per-image records and 12 summary groups.
+  \item All 12 groups achieve positive PSNR gains, with 24/24 winning images on Kodak24 and 18/18 on McMaster18 in every group; the largest gains are 2.77 dB for Gaussian and 1.12 dB for Poisson noise.
+  \item We ablate $K$, $g$, H5, operation order, and Poisson consensus to clarify the contribution and applicability of each enhancement.
+  \item We report cross-dataset trends and statistical tests: Gaussian gains increase with $\sigma$, Poisson gains increase with $\lambda$, and the within-family trends are highly consistent across datasets (Pearson $r=0.958$ for Gaussian and $r=0.990$ for Poisson); all 12 paired permutation tests have $p<10^{-4}$.
+\end{itemize}
+
+This paper is an empirical study rather than a new state-of-the-art denoiser. We do not rerun all baselines such as BM3D, DnCNN, and Self2Self, and we do not cover real-world noise or full-resolution inference. These limitations are discussed in Section~\ref{sec:limitations}.

@@ -1,0 +1,4 @@
+english/build/
+chinese/build/
+build/*
+!build/paper-bilingual.pdf

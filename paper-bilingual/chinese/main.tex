@@ -1,0 +1,49 @@
+\documentclass[UTF8,10pt,twocolumn,letterpaper,fontset=fandol]{ctexart}
+
+\usepackage[letterpaper,top=1in,bottom=1.125in,left=0.8125in,right=0.8125in,columnsep=0.3125in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\titleformat{\section}{\fontsize{12}{14}\selectfont\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\fontsize{11}{13}\selectfont\bfseries}{\thesubsection}{0.6em}{}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+
+\begin{document}
+\pagestyle{plain}
+\twocolumn[%
+  \begin{center}
+    {\fontsize{14}{17}\selectfont\bfseries 零样本图像去噪的即插即用增强：一项实证研究\par}
+    \vspace{0.7em}
+    {\large 作者姓名\quad 单位\quad \texttt{email@example.com}\par}
+    \vspace{0.9em}
+  \end{center}
+]
+
+\input{sections/00_abstract}
+\input{sections/01_intro}
+\input{sections/02_related}
+\input{sections/03_method}
+\input{sections/04_experiments}
+\input{sections/05_discussion}
+\input{sections/05_conclusion}
+\input{sections/06_references}
+
+\end{document}

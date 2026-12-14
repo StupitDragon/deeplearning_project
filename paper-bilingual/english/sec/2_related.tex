@@ -1,0 +1,22 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Supervised and Self-Supervised Denoising}
+
+Early deep denoisers such as DnCNN learn a residual noise mapping from large collections of clean/noisy pairs \cite{dncnn}; FFDNet processes downsampled inputs with a noise-level map and improves the efficiency/flexibility trade-off \cite{ffdnet}. These supervised methods are strong when the noise distribution is known, but they require paired data.
+
+Self-supervised methods remove the need for clean targets. Noise2Noise shows that a denoiser can be trained with another independent noisy image as the target when the noise is zero-mean and independent \cite{noise2noise}; Noise2Void constructs training pairs from a single noisy image using blind-spot masking \cite{noise2void}; Neighbor2Neighbor builds downsampled pairs from neighboring pixels \cite{n2n_neighbor}; Self2Self uses dropout ensembles trained on a single image \cite{self2self}. These methods work well on synthetic noise but remain sensitive to the spatial correlation of real-world noise.
+
+\subsection{Zero-Shot Denoising}
+
+Zero-shot methods use no external training set and rely only on the input image. BM3D is a classical non-local approach based on block matching and collaborative filtering \cite{bm3d}; DIP exploits the structure prior of an untrained CNN \cite{dip}; ZS-N2N performs single-image noise-to-noise training \cite{zsn2n}; ZS-N2M narrows the gap between training and test statistics with a mean-matching objective \cite{zsn2m}; Pixel2Pixel builds a global candidate bank for each pixel and generates pseudo samples from a single image \cite{pixel2pixel}; MASH reduces the spatial correlation of real noise through masking and shuffling \cite{mash}.
+
+ZS-HPD builds on these ideas with a local-prior-guided downsampler $S_d$, a global-prior-guided random sampler $S_r$, and a spectral weighted loss \cite{zshpd}. We use ZS-HPD as the baseline and do not modify its samplers or loss; we only study four lightweight enhancements at training and output time.
+
+\subsection{Consensus, Clipping Correction, and Poisson Denoising}
+
+Ensembling or consensus is a standard way to reduce the variance of a single training run: train multiple models on the same input and average their outputs. Unlike ensembles over different noise realizations, our consensus uses the same noisy image for all models, so deployment still requires only one input image.
+
+Clipped Gaussian noise is another often overlooked issue: when the clean signal is close to 0 or 1, the noisy observation is truncated to $[0,1]$, which biases the observation mean away from the clean signal. We correct this with an inverse observation-mean mapping (H5). It is not a new network but a per-channel lookup table at the output.
+
+Poisson noise has a variance proportional to the signal intensity, so a Gaussian-oriented training objective is biased. Count splitting divides the total count $K$ into two independent sub-counts, making the two views conditionally independent given the clean signal and bringing the problem closer to the Noise2Noise assumption. We combine splitting, same-noise consensus, and high-frequency gain, and evaluate it at $\lambda=10/25/50$.
