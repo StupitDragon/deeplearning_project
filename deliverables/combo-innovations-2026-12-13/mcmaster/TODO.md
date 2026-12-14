@@ -27,6 +27,7 @@
 - 12 组配对置换检验均 p < 1e-4，Cohen's dz 0.95–1.74，95% CI 下界全部大于 0。
 - 正式结果与报告：`results/per_image.csv`、`results/matrix.csv`、`results/REPORT.md`。
 - 原论文 13 类核心实验覆盖对比：`results/PAPER_COMPARISON.md`、`results/paper_experiment_comparison.png`。
+- 课程论文写作规划：`results/PAPER_PLAN.md`（CVPR 2027 模板、章节/图表/LaTeX 改造/时间表）。
 
 ## 预设实验 seedB（已准备，未启动）
 
