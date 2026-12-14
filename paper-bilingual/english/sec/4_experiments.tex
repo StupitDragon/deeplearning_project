@@ -132,6 +132,8 @@ Table~\ref{tab:ablation} reports the full $2^3$ Gaussian combination. H5 is the 
 
 For Poisson noise, split-only, $K=3$ consensus, and consensus+HF give $+0.2684/+0.6309/+0.6062$, $+0.5371/+0.8152/+0.8348$, and $+0.8051/+1.0634/+1.1170$ dB at $\lambda=10/25/50$, respectively. Consensus is the main gain after splitting; high-frequency gain is negative at $\lambda=10$ ($-0.0247$ dB) and positive at $\lambda=25/50$ ($+0.0196/+0.0536$ dB).
 
+For Poisson noise, splitting and consensus are sequential by construction: consensus is taken over split runs, not over independent original runs. We therefore report the sequential ablation rather than an undefined $2^3$ factorial.
+
 \begin{table*}[t]
 \centering
 \caption{Gaussian component ablation at $\sigma=50$ (Kodak24). C: consensus; G: high-frequency gain; H: H5.}
