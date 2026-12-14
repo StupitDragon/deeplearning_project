@@ -2,10 +2,12 @@
 
 最终合并 PDF：`build/paper-bilingual.pdf`
 
-- 英文版：9 页（CVPR 2027 双栏模板，Letter，10pt）。
+- 英文版：10 页（CVPR 2027 双栏模板，Letter，10pt）。
 - 分隔页：1 页（Part II — Chinese Version）。
-- 中文版：9 页（`ctexart` 双栏，Letter，10pt，Fandol 宋体）。
-- 合计：19 页。
+- 中文版：10 页（`ctexart` 双栏，Letter，10pt，Fandol 宋体）。
+- 合计：21 页。
+
+当前版本已按评审意见补入：ZS-HPD 频域诊断、偏差/方差分解、24 折 LOOCV、完整高斯 2³ 消融、训练次数统计、等预算负结果，以及 Foi 2009 / GR2R / ZS-HPD CVPR 2026 引用。
 
 ## 目录
 

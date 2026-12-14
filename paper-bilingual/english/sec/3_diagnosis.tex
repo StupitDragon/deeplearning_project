@@ -1,0 +1,40 @@
+\section{Diagnosing ZS-HPD}
+\label{sec:diagnosis}
+
+Before designing the enhancements, we diagnose why ZS-HPD leaves performance on the table. The diagnosis uses Kodak24 at $\sigma=25$, six images, and 20 pseudo-sample pairs per image; the error decomposition uses three independent training runs. The goal is not to introduce a new diagnostic metric, but to identify which error component each enhancement should target.
+
+\subsection{Training Variance and Error Decomposition}
+
+Three independent runs on the same noisy image produce visibly different outputs. Decomposing the single-run error into bias and variance gives approximately \textbf{67.9\% bias} and \textbf{32.1\% variance}; in the high-frequency bands, bias accounts for \textbf{83\%--85\%}. This immediately suggests two different treatments: consensus can reduce the variance component, while a high-frequency correction must address the bias component. It also explains why simply enlarging the network, retuning the loss weights, or early stopping did not help in our earlier attempts: those changes do not alter the low-pass nature of the pseudo-sample target.
+
+\subsection{Frequency-Domain Diagnosis}
+
+We decompose each pseudo-sample pair into signal and noise using the clean reference, and compute signal coherence, noise coherence, and the target signal-to-noise ratio (SNR) per frequency band. Table~\ref{tab:diagnosis} shows the key bands. Signal coherence collapses from $0.999$ at band 0 to $0.005$ at band 7, while noise coherence stays low ($0.02$--$0.03$ in the high bands). The target SNR drops from $499\times$ to $0.0007\times$. The output high-frequency energy retention is only $43\%$--$47\%$ of the clean image.
+
+\begin{table}[t]
+\centering
+\caption{Frequency-band diagnosis of ZS-HPD pseudo samples (Kodak24, $\sigma=25$; selected bands).}
+\label{tab:diagnosis}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Metric & Band 0 & Band 3 & Band 5 & Band 7 \\
+\midrule
+Signal coherence & 0.999 & 0.310 & 0.033 & 0.005 \\
+Noise coherence & 0.176 & 0.036 & 0.027 & 0.024 \\
+Target SNR & $499\times$ & $0.07\times$ & $0.005\times$ & $0.0007\times$ \\
+Energy retention & 0.999 & 0.653 & 0.457 & 0.470 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The diagnosis is not ``the noise is correlated''; noise coherence remains low. The problem is that two similar patches selected by an L1 distance on noisy $9\times9$ neighborhoods agree in their low-frequency content but not in their high-frequency phase. The pseudo-sample target is therefore effectively low-pass. A larger network or a different loss cannot recover high-frequency signal that is absent from the target; this is why the enhancement must act on the training variance and the output spectrum rather than on the architecture.
+
+\subsection{Noise-Model Mismatch}
+
+Two noise models introduce additional, model-specific bias. For clipped Gaussian noise, the observation is truncated to $[0,1]$, so the expected observation near the black and white ends is pulled toward the middle; this is the bias corrected by H5. For Poisson noise, the variance is proportional to the signal intensity, so a Gaussian-oriented objective is misspecified; count splitting constructs conditionally independent views and brings the training objective closer to the Noise2Noise assumption. These two mismatches are why the Gaussian and Poisson branches use different output corrections and why a single ``all-on'' combination is not well-defined.
+
+\subsection{Design Implications}
+
+The diagnosis leads to four targeted components: same-noise consensus for the 32.1\% variance component; high-frequency gain for the 67.9\% bias component, especially its 83\%--85\% high-frequency share; H5 for the clipped-Gaussian mean bias; and count splitting for the Poisson signal dependence. We do not claim that consensus, unsharp masking, or binomial thinning are new operators. The contribution is the diagnosis-driven combination and its cross-dataset validation under a controlled zero-shot protocol.

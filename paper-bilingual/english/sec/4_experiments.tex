@@ -5,7 +5,31 @@
 
 \textbf{Datasets and noise.} We use Kodak24 (24 images) and McMaster18 (18 images) \cite{kodak,mcmaster}. All images are converted to RGB and center-cropped to $256\times256$. Gaussian noise uses $\sigma=10/25/50$, and Poisson noise uses $\lambda=10/25/50$. Each image has one fixed noise realization per noise level; Gaussian experiments use training seeds $1234/2345/3456$, and Poisson experiments use split seeds $0/1/2$. The McMaster $\sigma=25$ results reuse 54 existing predictions; all other levels are retrained.
 
-\textbf{Baseline and metrics.} The baseline is a single ZS-HPD run with the same code and the same noise realization. All gains are paired per image ($\Delta$PSNR and $\Delta$SSIM). Besides means and winning-image counts, we report image-bootstrap 95\% confidence intervals, paired permutation $p$-values, and Cohen's $d_z$. The formal study contains 324 training runs, 252 per-image records (144 Kodak24 + 108 McMaster18), and 12 summary groups (2 datasets $\times$ 6 levels).
+\textbf{Baseline and metrics.} The baseline is a single ZS-HPD run with the same code and the same noise realization. All gains are paired per image ($\Delta$PSNR and $\Delta$SSIM). Besides means and winning-image counts, we report image-bootstrap 95\% confidence intervals, paired permutation $p$-values, and Cohen's $d_z$. The formal study contains 252 per-image records (144 Kodak24 + 108 McMaster18) and 12 summary groups (2 datasets $\times$ 6 levels).
+
+The 324 training runs are the new runs performed in this study; they are not the number of predictions used by the 252 evaluation records. The full matrix uses 882 predictions: Kodak24 uses 216 Gaussian and 288 Poisson predictions, while McMaster18 uses 162 Gaussian and 216 Poisson predictions. Of these, 558 predictions are reused from earlier experiments and 324 are new. The 252 records count image-level evaluations, not training runs. Table~\ref{tab:counts} summarizes the accounting.
+
+\begin{table}[t]
+\centering
+\caption{Accounting of evaluation records, predictions, and training runs.}
+\label{tab:counts}
+\small
+\begin{tabular}{lc}
+\toprule
+Item & Count \\
+\midrule
+Evaluation records & 252 \\
+Full combination predictions & 882 \\
+Kodak24 (Gaussian/Poisson) & 216 / 288 \\
+McMaster18 (Gaussian/Poisson) & 162 / 216 \\
+New training runs (this study) & 324 \\
+Reused predictions & 558 \\
+Smoke runs (excluded) & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Parameter selection.} The gain $g$ is selected by 24-fold leave-one-image-out cross-validation (LOOCV) on Kodak24: for each fold, $g$ is chosen on the other 23 images and evaluated only on the held-out image. The maximin criterion selects $g=1.05$--$1.07$, with an out-of-fold gain of $+0.2644$ dB and 24/24 positive images. The mean criterion selects $g=1.11$--$1.13$, with $+0.2877$ dB and 23/24 positive images (one image at $-0.0278$ dB). We use $g=1.05$ for robustness. H5 is not a single fixed LUT: for each known $\sigma$, we compute $m_\sigma$ and its inverse LUT, and the main matrix uses the LUT corresponding to that $\sigma$. McMaster18 is never used for parameter selection.
 
 \subsection{Main Results}
 
@@ -44,7 +68,7 @@ Fig.~\ref{fig:per_image} shows the per-image distribution. The box of every grou
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/per_image_delta.png}
+\includegraphics[width=0.94\textwidth]{figures/per_image_delta.png}
 \caption{Per-image $\Delta$PSNR distribution for the 12 groups. Boxes show median and quartiles; the dashed line is 0 dB.}
 \label{fig:per_image}
 \end{figure*}
@@ -74,14 +98,12 @@ Mean & +0.7250 & +0.9921 & +0.2671 & 1.37$\times$ \\
 \end{tabular}
 \end{table*}
 
-Fig.~\ref{fig:gain} shows the gain as a function of noise strength. Both Gaussian curves increase with $\sigma$, and McMaster18 is clearly steeper at $\sigma=25/50$; both Poisson curves increase with $\lambda$, but Kodak24 has a larger absolute gain. Within each noise family, the cross-dataset trend is highly consistent: the Pearson correlation is $0.958$ for Gaussian and $0.990$ for Poisson. This suggests that the rule ``stronger noise, larger gain'' generalizes across datasets, while the absolute magnitude depends on image content, clipping ratio, and baseline PSNR.
-
-A possible explanation is that the center crops of McMaster18 contain more high-dynamic or near-saturated regions, where clipped Gaussian noise creates a larger mean bias, so H5 contributes more at g25/g50. Kodak24 has richer textures, which may make the two conditionally independent Poisson views more informative, leading to larger gains at p10/p25/p50. Another factor is the baseline: McMaster18 has a p50 baseline of $31.60$ dB, higher than $29.96$ dB on Kodak24, leaving less headroom. These explanations are hypotheses based on observations and have not been verified by region-wise statistics or a measured clipping-ratio analysis.
+Fig.~\ref{fig:gain} shows the gain as a function of the noise parameter. Both Gaussian curves increase with $\sigma$, and McMaster18 is clearly steeper at $\sigma=25/50$. For Poisson noise, the gain increases with the count level $\lambda$. Since $\mathrm{Var}(y\mid x)=x/\lambda$, larger $\lambda$ means weaker normalized noise; the Poisson trend is therefore ``higher count level, larger gain'', not ``stronger noise, larger gain''. Kodak24 has a larger absolute Poisson gain. Within each noise family, the cross-dataset trend is highly consistent: the Pearson correlation is $0.958$ for Gaussian and $0.990$ for Poisson. This suggests that the Gaussian noise-level effect and the Poisson count-level effect generalize across datasets, while the absolute magnitude depends on image content, clipping ratio, and baseline PSNR.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/gain_vs_level.png}
-\caption{Gain versus noise strength. Left: Gaussian. Right: Poisson.}
+\includegraphics[width=0.94\textwidth]{figures/gain_vs_level.png}
+\caption{Gain versus Gaussian $\sigma$ (left) and Poisson count level $\lambda$ (right).}
 \label{fig:gain}
 \end{figure*}
 
@@ -89,12 +111,14 @@ Fig.~\ref{fig:qual} shows two representative examples. For Gaussian $\sigma=50$,
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/qualitative.png}
+\includegraphics[width=0.88\textwidth]{figures/qualitative.png}
 \caption{Qualitative comparison. Top: Kodak24 Gaussian $\sigma=50$ (\texttt{kodim20}). Bottom: Kodak24 Poisson $\lambda=50$ (\texttt{kodim18}). From left to right: noisy, baseline, combination, clean.}
 \label{fig:qual}
 \end{figure*}
 
 \subsection{Ablations}
+
+For brevity, X denotes consensus + high-frequency gain.
 
 Table~\ref{tab:ablation} summarizes the main ablations. For Gaussian noise:
 \begin{itemize}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
@@ -104,24 +128,27 @@ Table~\ref{tab:ablation} summarizes the main ablations. For Gaussian noise:
   \item The order is not sensitive: four orderings of consensus/gain/H5 differ by less than $0.003$ dB.
 \end{itemize}
 
+Table~\ref{tab:ablation} reports the full $2^3$ Gaussian combination. H5 is the largest single component ($+0.6562$ dB), consensus alone contributes $+0.1980$ dB, and gain alone contributes only $+0.0256$ dB. Combining consensus and H5 gives $+0.9245$ dB; adding gain gives $+0.9363$ dB (best order $+0.9386$ dB). The main gains therefore come from consensus and H5, while high-frequency gain is a small but cheap output correction that is most useful when H5 has already restored the high-frequency scale.
+
 For Poisson noise, split-only, $K=3$ consensus, and consensus+HF give $+0.2684/+0.6309/+0.6062$, $+0.5371/+0.8152/+0.8348$, and $+0.8051/+1.0634/+1.1170$ dB at $\lambda=10/25/50$, respectively. Consensus is the main gain after splitting; high-frequency gain is negative at $\lambda=10$ ($-0.0247$ dB) and positive at $\lambda=25/50$ ($+0.0196/+0.0536$ dB).
 
 \begin{table*}[t]
 \centering
-\caption{Main ablations (Kodak24; Gaussian $\sigma=50$ except the H5 sweep).}
+\caption{Gaussian component ablation at $\sigma=50$ (Kodak24). C: consensus; G: high-frequency gain; H: H5.}
 \label{tab:ablation}
 \small
-\begin{tabular}{llc}
+\begin{tabular}{lccc}
 \toprule
-Experiment & Setting & Result \\
+Configuration & PSNR & $\Delta$PSNR & Note \\
 \midrule
-K curve & X+H5 with $K=1/2/3/5$ & +0.6543 / +0.8890 / +0.9567 / +1.0054 \\
-$g$ sweep & X+H5 with $g=1.00/1.02/1.05/1.08$ & +0.9448 / +0.9519 / +0.9567 / +0.9545 \\
-H5 sweep & X+H5 at $\sigma=10/25/50$ & +0.3980 / +0.4552 / +0.9386 \\
-Order & Four orderings & +0.9363 / +0.9370 / +0.9386 / +0.9386 \\
-Poisson $\lambda=10$ & split / consensus / +HF & +0.2684 / +0.6309 / +0.6062 \\
-Poisson $\lambda=25$ & split / consensus / +HF & +0.5371 / +0.8152 / +0.8348 \\
-Poisson $\lambda=50$ & split / consensus / +HF & +0.8051 / +1.0634 / +1.1170 \\
+Baseline & 26.3208 & -- & single-run mean \\
+C only & 26.5188 & +0.1980 & \\
+G only & 26.3464 & +0.0256 & \\
+H only & 26.9770 & +0.6562 & \\
+C+G (X) & 26.5593 & +0.2385 & \\
+C+H & 27.2453 & +0.9245 & \\
+G+H & 26.9702 & +0.6494 & \\
+C+G+H & 27.2571 & +0.9363 & A order; best +0.9386 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -134,35 +161,24 @@ Outliers have a large effect on the mean: the largest Kodak24 g50 gain is \textt
 
 \subsection{Computational Cost}
 
-Table~\ref{tab:efficiency} summarizes the cost. The single model has 126,195 parameters. On an RTX 5070 Ti Laptop with $256\times256$ inputs, one ZS-HPD training run takes about 17--24 s and peaks at about 178 MB of GPU memory. Both combinations require $K=3$ training runs and three forward passes, so training/inference costs about $3\times$ the single model. H5 and the gain add only small post-processing overhead.
+The single model has 126,195 parameters. On an RTX 5070 Ti Laptop with $256\times256$ inputs, one ZS-HPD training run takes about 17--24 s and peaks at about 178 MB of GPU memory. Both combinations require $K=3$ training runs and three forward passes, so training/inference costs about $3\times$ the single model. H5 and the gain add only small post-processing overhead.
 
 \begin{table}[t]
 \centering
-\caption{Single-model and combination cost (RTX 5070 Ti Laptop, $256\times256$).}
-\label{tab:efficiency}
+\caption{Preliminary budget-allocation check (Kodak24, $\sigma=25$).}
+\label{tab:budget}
 \small
-\begin{tabular}{lc}
+\begin{tabular}{lcc}
 \toprule
-Metric & Value \\
+Setting & PSNR & $\Delta$PSNR \\
 \midrule
-Parameters (single model) & 126,195 \\
-Training time per run & 17--24 s \\
-Peak training memory & about 178 MB \\
-Combination cost & about $3\times$ \\
-H5 post-processing & $O(1)$ per-channel LUT \\
-High-frequency gain & one FFT/IFFT \\
+Single run, 1500 steps & 29.7843 & -- \\
+Single run, 4500 steps & 28.4648 & $-$1.315 \\
+3$\times$500 consensus & 29.3286 & $-$0.456 \\
+3$\times$1500 consensus & 29.9667 & +0.182 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Limitations}
-\label{sec:limitations}
+Table~\ref{tab:budget} is a preliminary check of whether more compute alone can explain the gain. Simply extending a single run to 4500 steps degrades PSNR to $28.4648$ ($-1.315$ dB), and a 3$\times$500 budget allocation also underperforms ($29.3286$, $-0.456$ dB), whereas 3$\times$1500 consensus improves to $29.9667$ ($+0.182$ dB). The 4500-step run uses an extended schedule and is not a fully tuned equal-compute baseline; a definitive equal-budget comparison remains future work. The negative results nevertheless argue that naive budget reallocation is not a free substitute for independent-run consensus.
 
-Our conclusions have four clear boundaries:
-\begin{enumerate}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
-  \item \textbf{Single noise realization.} Each image has one noise realization per level, and the three training seeds share it; the variance reported here is mainly training variance, not noise-realization variance.
-  \item \textbf{Fixed crop.} All experiments use $256\times256$ center crops; full-resolution and tiled inference are not validated.
-  \item \textbf{No SOTA comparison.} We only rerun the ZS-HPD baseline and add the combinations; BM3D, DnCNN, Self2Self, Pixel2Pixel, and others are not rerun under the same conditions.
-  \item \textbf{Synthetic noise.} Real-world and microscopy datasets such as PolyU, SIDD, and FMD \cite{sidd} are not covered.
-\end{enumerate}
-These limitations define the scope of this paper as an empirical study of combination enhancements, not a comprehensive state-of-the-art comparison.

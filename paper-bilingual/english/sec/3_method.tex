@@ -3,7 +3,7 @@
 
 \subsection{Preliminaries}
 
-Let $x\in[0,1]^{H\times W\times 3}$ be the clean image and $y$ the noisy observation. Zero-shot denoising aims to train a network $F_\theta$ using only $y$, so that $\hat{x}=F_\theta(y)$ is close to $x$. ZS-HPD constructs pseudo samples from $y$ with a local-prior-guided downsampler $S_d$ and a global-prior-guided random sampler $S_r$, and trains $F_\theta$ with a spectral weighted loss. We keep the network, $S_d$, $S_r$, and SWL unchanged; only the number of training runs and the output combination are modified.
+Let $x\in[0,1]^{H\times W\times 3}$ be the clean image and $y$ the noisy observation. Let $G_\theta$ denote the CNN and define the denoised output as $F_\theta(y)=\mathrm{clip}(y-G_\theta(y),0,1)$. ZS-HPD constructs pseudo samples from $y$ with a local-prior-guided downsampler $S_d$ and a global-prior-guided random sampler $S_r$, and trains $G_\theta$ with a spectral weighted loss. For Gaussian noise, we keep $G_\theta$, $S_d$, $S_r$, and SWL unchanged. For Poisson noise, we keep $G_\theta$ and SWL, retain the local downsampled supervision of $S_d$, and replace the global pixel-bank pairing of $S_r$ with same-coordinate count splitting; the split is resampled at every training iteration. Thus the statement that ``$S_r$ is unchanged'' applies only to the Gaussian branch.
 
 The baseline is a single ZS-HPD run with the same code and the same noise realization. All gains are paired per image against this baseline, so we do not use numbers from the original paper table as the baseline.
 
@@ -11,7 +11,7 @@ The overall pipeline is shown in Fig.~\ref{fig:pipeline}: the Gaussian branch pe
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/pipeline.png}
+\includegraphics[width=0.92\textwidth]{figures/pipeline.png}
 \caption{Two noise-specific combinations. H5 is only attached to the Gaussian branch, and count splitting is only attached to the Poisson branch.}
 \label{fig:pipeline}
 \end{figure*}
@@ -43,11 +43,11 @@ where $H(\cdot)$ is a Gaussian high-pass filter,
   \exp\left(-2\pi^2 s^2(f_x^2+f_y^2)\right)\right),
   \label{eq:hp}
 \end{equation}
-with $s=1.5$ pixels and $g=1.05$. The value of $g$ is selected from a sweep at $\sigma=50$ and kept fixed for $\sigma=10/25/50$ to avoid tuning on the test set.
+with $s=1.5$ pixels and $g=1.05$. The value of $g$ is selected by leave-one-image-out cross-validation (Section~\ref{sec:experiments}) and kept fixed for $\sigma=10/25/50$.
 
 \subsection{H5 Clipped-Gaussian Correction}
 
-The clipped Gaussian noise model is
+All Gaussian noise levels are specified in 8-bit pixel units; in normalized $[0,1]$ coordinates the standard deviation is $\sigma/255$. Following the clipped-noise model of Foi \cite{foi2009}, the observation is
 \begin{equation}
   y = \mathrm{clip}(x+n,\,0,\,1), \qquad n\sim\mathcal{N}(0,\sigma^2).
   \label{eq:clipped}
@@ -64,7 +64,7 @@ Since $m_\sigma(a)$ is monotone on $[0,1]$, it can be inverted numerically. H5 i
   \hat{x} = m_\sigma^{-1}(\tilde{x}),
   \label{eq:h5}
 \end{equation}
-implemented as a lookup table over $[0,1]$ with linear interpolation. H5 is only defined for clipped Gaussian noise; it has no corresponding observation model for Poisson counts and therefore cannot follow the Poisson combination.
+implemented as a lookup table over $[0,1]$ with linear interpolation. Values outside the LUT range are clamped to the endpoints, and the output is clipped to $[0,1]$. The correction assumes that the denoiser output approximates the conditional mean of the clipped observation; it is a statistical approximation, not an exact inverse. The cost is $O(1)$ per pixel and $O(HW)$ per image. H5 is only defined for clipped Gaussian noise; it has no corresponding observation model for Poisson counts and therefore cannot follow the Poisson combination.
 
 \subsection{Poisson Count Splitting}
 
@@ -73,7 +73,7 @@ A Poisson observation can be written as
   y = \frac{K}{\lambda}, \qquad K\sim\mathrm{Poisson}(\lambda x).
   \label{eq:poisson}
 \end{equation}
-With $p=0.5$, we split the total count $K$ as
+With $p=0.5$, we split the total count $K=\mathrm{round}(\lambda y)$ as
 \begin{equation}
   K_1\sim\mathrm{Binomial}(K,p), \qquad K_2=K-K_1,
   \label{eq:split}
@@ -82,7 +82,15 @@ With $p=0.5$, we split the total count $K$ as
   y_1=\frac{K_1}{\lambda p}, \qquad y_2=\frac{K_2}{\lambda(1-p)}.
   \label{eq:split_views}
 \end{equation}
-Given the clean signal $x$, $y_1$ and $y_2$ are conditionally independent, so $(y_1,y_2)$ can serve as a Noise2Noise training pair for ZS-HPD. For three split seeds, we obtain three predictions $\hat{x}_1,\hat{x}_2,\hat{x}_3$, take their consensus, and apply the high-frequency gain in Eq.~\eqref{eq:gain}. This combination cannot use H5 because the clipped model does not apply to Poisson counts.
+The binomial-thinning construction is related to GR2R \cite{gr2r2025}; our contribution is its integration with ZS-HPD rather than the construction itself. At the population level, $y_1$ and $y_2$ are conditionally independent given $x$. In our fixed-image experiment, however, the total count $K$ is fixed, so conditional on $K$ the two sub-counts are negatively correlated, $\mathrm{Cov}(K_1,K_2\mid K)=-Kp(1-p)$. We therefore treat the split as a training construction, not as new independent observations.
+
+At every training iteration, we resample $K_1$; the Sd pairs $(d_1,d_2)$ from $y$ are retained, the network input is $y_1$, and the target is $y_2$. The loss is
+\begin{equation}
+  \mathcal{L} = \mathcal{L}_{\mathrm{N2N}}(d_1,d_2)
+  + \mathcal{L}_{\mathrm{SWL}}\bigl(y_1-G_\theta(y_1),\,y_2\bigr).
+  \label{eq:poisson_loss}
+\end{equation}
+At inference, we use the original noisy image, $\hat{x}=\mathrm{clip}(y-G_\theta(y),0,1)$. Training therefore sees lower-count views while inference uses the full count; this mismatch is intentional and is not corrected. For three split seeds, we obtain three predictions $\hat{x}_1,\hat{x}_2,\hat{x}_3$, take their consensus, and apply the high-frequency gain in Eq.~\eqref{eq:gain}. This combination cannot use H5 because the clipped model does not apply to Poisson counts.
 
 \subsection{Algorithms and Complexity}
 
@@ -112,8 +120,13 @@ Algorithms~\ref{alg:gaussian} and~\ref{alg:poisson} summarize the two combinatio
 \Ensure Denoised output $\hat{x}$
 \State $K\gets \mathrm{round}(\lambda y)$
 \For{$k=1$ to $3$}
-  \State Split counts with seed $s_k$ to obtain $(y_{1,k},y_{2,k})$
-  \State Train ZS-HPD on $(y_{1,k},y_{2,k})$ to obtain $\hat{x}_k$
+  \For{step $=1$ to $1500$}
+    \State Resample $K_1\sim\mathrm{Binomial}(K,p)$, $K_2=K-K_1$
+    \State $y_1=K_1/(\lambda p)$, $y_2=K_2/(\lambda(1-p))$
+    \State $(d_1,d_2)\gets S_d(y)$
+    \State Update $G_\theta$ with Eq.~\eqref{eq:poisson_loss}
+  \EndFor
+  \State $\hat{x}_k\gets \mathrm{clip}(y-G_\theta(y),0,1)$
 \EndFor
 \State $\bar{x}\gets \frac{1}{3}\sum_{k=1}^{3}\hat{x}_k$
 \State $\hat{x}\gets \mathrm{clip}(\bar{x}+(g-1)H(\bar{x}),0,1)$

@@ -2,7 +2,7 @@
 
 \subsection{预备知识与基线}
 
-记干净图像为 $x\in[0,1]^{H\times W\times 3}$，噪声观测为 $y$。零样本去噪的目标是在不使用外部训练集的情况下，仅利用 $y$ 训练一个去噪网络 $F_\theta$，使其输出 $\hat{x}=F_\theta(y)$ 接近 $x$。ZS-HPD 通过局部先验引导的下采样器 $S_d$ 和全局先验引导的随机采样器 $S_r$ 从 $y$ 中构造伪样本，并用频谱加权损失训练 $F_\theta$。本文保持网络结构、$S_d$、$S_r$ 和 SWL 不变，只改变训练次数与输出组合。
+记干净图像为 $x\in[0,1]^{H\times W\times 3}$，噪声观测为 $y$。令 $G_\theta$ 表示 CNN，去噪输出定义为 $F_\theta(y)=\mathrm{clip}(y-G_\theta(y),0,1)$。ZS-HPD 通过局部先验引导的下采样器 $S_d$ 和全局先验引导的随机采样器 $S_r$ 从 $y$ 中构造伪样本，并用频谱加权损失训练 $G_\theta$。对高斯噪声，本文保持 $G_\theta$、$S_d$、$S_r$ 和 SWL 不变；对泊松噪声，本文保持 $G_\theta$ 和 SWL，保留 $S_d$ 的局部降采样监督，但把 $S_r$ 的全局像素库配对替换为同坐标计数拆分，并在每个训练迭代重新拆分。因此“$S_r$ 不变”只对高斯分支成立。
 
 本文的基线是“同代码、同噪声实例、单次训练”的 ZS-HPD 输出。这样所有增益都是相对同一基线、同一张噪声图逐图配对的，避免把原论文表格中的数字直接当作基线。
 
@@ -10,7 +10,7 @@
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/pipeline.png}
+\includegraphics[width=0.92\textwidth]{figures/pipeline.png}
 \caption{两条噪声特定的组合流程。H5 只接高斯分支，泊松拆分只接泊松分支。}
 \label{fig:pipeline}
 \end{figure*}
@@ -42,11 +42,11 @@
   \exp\left(-2\pi^2 s^2(f_x^2+f_y^2)\right)\right),
   \label{eq:hp}
 \end{equation}
-$s=1.5$ 像素，$g=1.05$。$g$ 由 $\sigma=50$ 的扫描确定，并在 $\sigma=10/25/50$ 上保持同一取值，避免按测试集调参。
+$s=1.5$ 像素，$g=1.05$。$g$ 由留一图交叉验证确定（第~\ref{sec:experiments}~节），并在 $\sigma=10/25/50$ 上保持同一取值。
 
 \subsection{H5 裁幅校正}
 
-裁幅高斯噪声模型为
+高斯噪声档以 8 位像素为单位；在归一化 $[0,1]$ 坐标下，标准差为 $\sigma/255$。沿用 Foi 的裁幅噪声模型\cite{foi2009}，观测为
 \begin{equation}
   y = \mathrm{clip}(x+n,\,0,\,1), \qquad n\sim\mathcal{N}(0,\sigma^2).
   \label{eq:clipped}
@@ -63,7 +63,7 @@ $m_\sigma(a)$ 在 $[0,1]$ 上单调，因此可以数值求逆。H5 校正定义
   \hat{x} = m_\sigma^{-1}(\tilde{x}),
   \label{eq:h5}
 \end{equation}
-实现上用 $[0,1]$ 上均匀采样的 LUT 加线性插值，计算量为 $O(1)$。H5 只对裁幅高斯噪声有定义；对泊松计数没有对应的观测模型，因此不能接在泊松组合之后。
+实现上用 $[0,1]$ 上均匀采样的 LUT 加线性插值；超出 LUT 范围的值按端点截断，输出再裁剪到 $[0,1]$。该校正假设去噪输出近似裁幅观测的条件均值，因此是一种有统计依据的近似，而不是精确逆映射。单像素计算量为 $O(1)$，整幅 RGB 图像为 $O(HW)$。H5 只对裁幅高斯噪声有定义；对泊松计数没有对应的观测模型，因此不能接在泊松组合之后。
 
 \subsection{泊松计数拆分}
 
@@ -72,7 +72,7 @@ $m_\sigma(a)$ 在 $[0,1]$ 上单调，因此可以数值求逆。H5 校正定义
   y = \frac{K}{\lambda}, \qquad K\sim\mathrm{Poisson}(\lambda x).
   \label{eq:poisson}
 \end{equation}
-取 $p=0.5$，对总计数 $K$ 做二项拆分：
+取 $p=0.5$，对总计数 $K=\mathrm{round}(\lambda y)$ 做二项拆分：
 \begin{equation}
   K_1\sim\mathrm{Binomial}(K,p), \qquad K_2=K-K_1,
   \label{eq:split}
@@ -81,7 +81,15 @@ $m_\sigma(a)$ 在 $[0,1]$ 上单调，因此可以数值求逆。H5 校正定义
   y_1=\frac{K_1}{\lambda p}, \qquad y_2=\frac{K_2}{\lambda(1-p)}.
   \label{eq:split_views}
 \end{equation}
-在给定干净信号 $x$ 时，$y_1$ 与 $y_2$ 条件独立，因此可以把 $(y_1,y_2)$ 作为 Noise2Noise 训练对，用 ZS-HPD 的损失训练网络。对三个拆分种子得到三个预测 $\hat{x}_1,\hat{x}_2,\hat{x}_3$，先取共识，再叠加式~\eqref{eq:gain} 的高频增益。该组合不能接 H5，因为 H5 的裁幅模型不适用于泊松计数。
+该二项稀释构造与 GR2R 密切相关\cite{gr2r2025}；本文的贡献是把它接入 ZS-HPD，而不是该构造本身。在总体模型下，给定 $x$ 时 $y_1$ 与 $y_2$ 条件独立；但在固定单图的实验中总计数 $K$ 是固定的，条件于 $K$ 时两个子计数负相关，$\mathrm{Cov}(K_1,K_2\mid K)=-Kp(1-p)$。因此本文把拆分视为一种训练构造，而不是新的独立观测。
+
+在每个训练迭代中重新采样 $K_1$；保留由 $y$ 得到的 $S_d$ 配对 $(d_1,d_2)$，网络输入为 $y_1$，目标为 $y_2$。损失为
+\begin{equation}
+  \mathcal{L} = \mathcal{L}_{\mathrm{N2N}}(d_1,d_2)
+  + \mathcal{L}_{\mathrm{SWL}}\bigl(y_1-G_\theta(y_1),\,y_2\bigr).
+  \label{eq:poisson_loss}
+\end{equation}
+推理时使用原始噪声图，$\hat{x}=\mathrm{clip}(y-G_\theta(y),0,1)$。训练看到的是较低计数的视图，而推理使用完整计数；这一差异是有意保留的，本文不做额外校正。对三个拆分种子得到三个预测 $\hat{x}_1,\hat{x}_2,\hat{x}_3$，先取共识，再叠加式~\eqref{eq:gain} 的高频增益。该组合不能接 H5，因为 H5 的裁幅模型不适用于泊松计数。
 
 \subsection{算法与复杂度}
 
@@ -111,8 +119,13 @@ $m_\sigma(a)$ 在 $[0,1]$ 上单调，因此可以数值求逆。H5 校正定义
 \Ensure 去噪结果 $\hat{x}$
 \State $K\gets \mathrm{round}(\lambda y)$
 \For{$k=1$ to $3$}
-  \State 用种子 $s_k$ 做二项拆分，得到 $(y_{1,k},y_{2,k})$
-  \State 用 $(y_{1,k},y_{2,k})$ 训练 ZS-HPD，得到 $\hat{x}_k$
+  \For{step $=1$ to $1500$}
+    \State 重新采样 $K_1\sim\mathrm{Binomial}(K,p)$，$K_2=K-K_1$
+    \State $y_1=K_1/(\lambda p)$，$y_2=K_2/(\lambda(1-p))$
+    \State $(d_1,d_2)\gets S_d(y)$
+    \State 用式~\eqref{eq:poisson_loss} 更新 $G_\theta$
+  \EndFor
+  \State $\hat{x}_k\gets \mathrm{clip}(y-G_\theta(y),0,1)$
 \EndFor
 \State $\bar{x}\gets \frac{1}{3}\sum_{k=1}^{3}\hat{x}_k$
 \State $\hat{x}\gets \mathrm{clip}(\bar{x}+(g-1)H(\bar{x}),0,1)$

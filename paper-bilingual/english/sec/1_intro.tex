@@ -5,7 +5,7 @@ Image denoising is a fundamental low-level vision task. Deep supervised denoiser
 
 ZS-HPD is a representative zero-shot method \cite{zshpd}. It constructs pseudo training pairs with a local-prior-guided downsampler $S_d$ and a global-prior-guided random sampler $S_r$, and trains the network with a spectral weighted loss (SWL) that distinguishes low- and high-frequency bands. Compared with methods such as Self2Self, ZS-HPD achieves a better balance between quality and cost. Nevertheless, it still trains one independent model per image: different initializations, pixel-bank sampling streams, and training random streams introduce visible variance. In addition, when the image is clipped to $[0,1]$, the expected noisy observation is not equal to the clean signal, which creates a systematic bias near the black and white ends. Poisson noise has a signal-dependent variance, so training with a Gaussian-oriented objective also leaves performance on the table.
 
-We keep the ZS-HPD network, $S_d$/$S_r$ samplers, and SWL loss unchanged, and study four plug-and-play enhancements:
+For Gaussian noise, we keep the ZS-HPD network, $S_d$/$S_r$ samplers, and SWL loss unchanged. For Poisson noise, we keep the network and SWL, retain the local supervision of $S_d$, and replace the global pairing of $S_r$ with count splitting. We study four plug-and-play enhancements:
 \begin{enumerate}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
   \item \textbf{Same-noise $K=3$ consensus}: train three models on the same noisy image with different seeds and average their outputs to reduce training variance.
   \item \textbf{High-frequency gain}: add a small Gaussian high-pass component with $g=1.05$ to recover details lost during denoising.
@@ -17,10 +17,9 @@ There is an important constraint: H5 is only defined for clipped Gaussian noise,
 
 Our contributions are as follows:
 \begin{itemize}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
-  \item We systematically evaluate the two combinations on Kodak24 and McMaster18 at six noise levels, producing 252 per-image records and 12 summary groups.
-  \item All 12 groups achieve positive PSNR gains, with 24/24 winning images on Kodak24 and 18/18 on McMaster18 in every group; the largest gains are 2.77 dB for Gaussian and 1.12 dB for Poisson noise.
-  \item We ablate $K$, $g$, H5, operation order, and Poisson consensus to clarify the contribution and applicability of each enhancement.
-  \item We report cross-dataset trends and statistical tests: Gaussian gains increase with $\sigma$, Poisson gains increase with $\lambda$, and the within-family trends are highly consistent across datasets (Pearson $r=0.958$ for Gaussian and $r=0.990$ for Poisson); all 12 paired permutation tests have $p<10^{-4}$.
+  \item \textbf{Diagnosis.} We show that the ZS-HPD pseudo-sample target is effectively low-pass: signal coherence collapses from $0.999$ to $0.005$ and target SNR from $499\times$ to $0.0007\times$; bias accounts for $67.9\%$ of the error and variance for $32.1\%$, with $83\%$--$85\%$ of the high-frequency error being bias.
+  \item \textbf{Two noise-specific combinations.} For clipped Gaussian noise, we combine same-noise consensus, high-frequency gain, and H5 clipped-Gaussian correction; for Poisson noise, we combine count splitting, consensus, and high-frequency gain. The components target the diagnosed variance and bias rather than adding a new network.
+  \item \textbf{Validation.} On Kodak24 and McMaster18 at six noise levels, all 12 groups achieve positive PSNR gains and every image improves in PSNR; the largest gains are 2.77 dB for Gaussian and 1.12 dB for Poisson noise. Ablations, $K/g$/H5 sweeps, and paired statistics support the design.
 \end{itemize}
 
 This paper is an empirical study rather than a new state-of-the-art denoiser. We do not rerun all baselines such as BM3D, DnCNN, and Self2Self, and we do not cover real-world noise or full-resolution inference. These limitations are discussed in Section~\ref{sec:limitations}.

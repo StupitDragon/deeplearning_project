@@ -1,10 +1,35 @@
 \section{实验}
+\label{sec:experiments}
 
 \subsection{实验协议}
 
 \textbf{数据集与噪声。}本文使用 Kodak24（24 张）和 McMaster18（18 张）两个常用去噪数据集\cite{kodak,mcmaster}。所有图像统一转为 RGB，中心裁剪为 $256\times256$。高斯噪声取 $\sigma=10/25/50$，泊松噪声取 $\lambda=10/25/50$。每张图在每个噪声档上固定一个噪声实例；高斯侧使用三个训练种子 $1234/2345/3456$，泊松侧使用三个拆分种子 $0/1/2$。$\sigma=25$ 的 McMaster 结果复用已有的 54 份预测，其余档位重新训练。
 
-\textbf{基线与指标。}基线是同一代码、同一噪声实例、单次训练的 ZS-HPD 输出；所有增益都是逐图配对的 $\Delta\mathrm{PSNR}$ 和 $\Delta\mathrm{SSIM}$。除均值和胜图数外，本文报告按图重采样的 95\% bootstrap 置信区间、配对置换检验 $p$ 值和 Cohen's $d_z$。正式实验共 324 次训练，得到 252 条逐图记录（Kodak24 144 条 + McMaster18 108 条）和 12 组汇总（2 数据集 $\times$ 6 档）。
+\textbf{基线与指标。}基线是同一代码、同一噪声实例、单次训练的 ZS-HPD 输出；所有增益都是逐图配对的 $\Delta\mathrm{PSNR}$ 和 $\Delta\mathrm{SSIM}$。除均值和胜图数外，本文报告按图重采样的 95\% bootstrap 置信区间、配对置换检验 $p$ 值和 Cohen's $d_z$。正式实验得到 252 条逐图记录（Kodak24 144 条 + McMaster18 108 条）和 12 组汇总（2 数据集 $\times$ 6 档）。
+
+324 次是本文新增的训练次数，不是 252 条评价记录所使用的预测数量。完整矩阵使用 882 份预测：Kodak24 使用 216 份高斯和 288 份泊松预测，McMaster18 使用 162 份高斯和 216 份泊松预测；其中 558 份复用已有实验，324 份为本次新增。252 条是图像级评价记录，不是训练次数。表~\ref{tab:counts} 给出统计口径。
+
+\begin{table}[t]
+\centering
+\caption{评价记录、预测数量和训练次数统计。}
+\label{tab:counts}
+\small
+\begin{tabular}{lc}
+\toprule
+项目 & 数量 \\
+\midrule
+评价记录 & 252 \\
+完整组合使用的预测 & 882 \\
+Kodak24（高斯/泊松） & 216 / 288 \\
+McMaster18（高斯/泊松） & 162 / 216 \\
+本文新增训练次数 & 324 \\
+复用预测 & 558 \\
+试跑训练（不计入） & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{参数选择。}$g$ 通过 Kodak24 上的 24 折留一图交叉验证（LOOCV）选择：每折只用其余 23 张图选 $g$，再在留出的那张上评价。maximin 准则选出 $g=1.05$–$1.07$，折外增益 $+0.2644$ dB，24/24 为正；均值准则选出 $g=1.11$–$1.13$，折外增益 $+0.2877$ dB，23/24 为正（一张为 $-0.0278$ dB）。本文取 $g=1.05$ 以换取稳健性。H5 不是一份固定的 LUT：对每个已知 $\sigma$，本文分别计算 $m_\sigma$ 及其逆 LUT，主矩阵使用对应 $\sigma$ 的 LUT。McMaster18 从未参与参数选择。
 
 \subsection{主结果}
 
@@ -43,7 +68,7 @@ SSIM 的变化方向与 PSNR 基本一致，但低噪声高斯上的胜图数略
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/per_image_delta.png}
+\includegraphics[width=0.94\textwidth]{figures/per_image_delta.png}
 \caption{12 组逐图 $\Delta$PSNR 分布。箱线图给出中位数、四分位数和离群点；虚线为 0 dB。}
 \label{fig:per_image}
 \end{figure*}
@@ -73,14 +98,12 @@ p50 & +1.1170 & +0.7723 & $-$0.3446 & 0.69$\times$ \\
 \end{tabular}
 \end{table*}
 
-图~\ref{fig:gain} 给出增益随噪声强度的变化趋势。高斯侧两条曲线都随 $\sigma$ 上升，McMaster18 在 $\sigma=25/50$ 上明显更陡；泊松侧两条曲线都随 $\lambda$ 上升，但 Kodak24 的绝对增益更高。值得注意的是，同噪声族内的跨数据集趋势高度一致：高斯侧的 Pearson 相关系数为 $0.958$，泊松侧为 $0.990$。这说明“噪声越强、组合收益越大”的规律可以跨数据集复现，绝对幅度则与图像内容、裁幅比例和基线 PSNR 有关。
-
-一个可能的解释是：McMaster18 的中心裁幅中包含较多高动态/接近饱和的区域，裁幅高斯噪声在这些区域的均值偏差更明显，因此 H5 在 g25/g50 上的收益更大；Kodak24 的纹理更丰富，泊松计数拆分带来的独立视图更充分，因此在 p10/p25/p50 上的绝对增益更高。另一个不可忽略的因素是基线 PSNR：McMaster18 在 p50 上的基线为 $31.60$ dB，高于 Kodak24 的 $29.96$ dB，提升空间本身更小。上述解释目前只是基于观测的假设，尚未通过逐区域统计或真实裁幅比例分析验证。
+图~\ref{fig:gain} 给出增益随噪声参数的变化趋势。高斯侧两条曲线都随 $\sigma$ 上升，McMaster18 在 $\sigma=25/50$ 上明显更陡；泊松侧的增益随计数水平 $\lambda$ 上升。由于 $\mathrm{Var}(y\mid x)=x/\lambda$，$\lambda$ 越大，归一化后的泊松噪声越弱，因此泊松侧的趋势是“计数水平越高、组合收益越大”，而不是“噪声越强、收益越大”。Kodak24 的泊松绝对增益更高。值得注意的是，同噪声族内的跨数据集趋势高度一致：高斯侧的 Pearson 相关系数为 $0.958$，泊松侧为 $0.990$。这说明高斯的噪声强度效应和泊松的计数水平效应可以跨数据集复现，绝对幅度则与图像内容、裁剪比例和基线 PSNR 有关。
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/gain_vs_level.png}
-\caption{两个数据集的增益随噪声强度变化。左：高斯；右：泊松。}
+\includegraphics[width=0.94\textwidth]{figures/gain_vs_level.png}
+\caption{两个数据集的增益随高斯 $\sigma$（左）和泊松计数水平 $\lambda$（右）的变化。}
 \label{fig:gain}
 \end{figure*}
 
@@ -88,12 +111,14 @@ p50 & +1.1170 & +0.7723 & $-$0.3446 & 0.69$\times$ \\
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/qualitative.png}
+\includegraphics[width=0.88\textwidth]{figures/qualitative.png}
 \caption{定性对比。上：Kodak24 高斯 $\sigma=50$（\texttt{kodim20}）；下：Kodak24 泊松 $\lambda=50$（\texttt{kodim18}）。从左到右：噪声图、基线、组合、干净图。}
 \label{fig:qual}
 \end{figure*}
 
 \subsection{消融实验}
+
+记 X 为共识 + 高频增益。
 
 表~\ref{tab:ablation} 汇总了主要消融。高斯侧的结论是：
 \begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
@@ -103,24 +128,27 @@ p50 & +1.1170 & +0.7723 & $-$0.3446 & 0.69$\times$ \\
   \item 顺序不敏感：四种“共识/增益/H5”顺序的差异小于 $0.003$ dB。
 \end{itemize}
 
+表~\ref{tab:ablation} 给出高斯侧的完整 $2^3$ 组合。H5 是最大的单组件（$+0.6562$ dB），仅共识贡献 $+0.1980$ dB，仅增益只贡献 $+0.0256$ dB；共识+H5 为 $+0.9245$ dB，再加增益为 $+0.9363$ dB（最佳顺序 $+0.9386$ dB）。因此主要增益来自共识和 H5，高频增益是一个很小但便宜的输出校正，主要在 H5 已经恢复高频尺度之后起作用。
+
 泊松侧的结论是：拆分单次、K=3 共识、共识+HF 在 $\lambda=10/25/50$ 上分别为 $+0.2684/+0.6309/+0.6062$、$+0.5371/+0.8152/+0.8348$、$+0.8051/+1.0634/+1.1170$ dB。共识是拆分之后的主要增益；高频增益在 $\lambda=10$ 为负（$-0.0247$ dB），在 $\lambda=25/50$ 为正（$+0.0196/+0.0536$ dB）。
 
 \begin{table*}[t]
 \centering
-\caption{主要消融结果（Kodak24，高斯 $\sigma=50$ 除 H5 扫描外）。}
+\caption{高斯组件消融（Kodak24，$\sigma=50$）。C：共识；G：高频增益；H：H5。}
 \label{tab:ablation}
 \small
-\begin{tabular}{llc}
+\begin{tabular}{lccc}
 \toprule
-实验 & 设置 & 结果 \\
+配置 & PSNR & $\Delta$PSNR & 备注 \\
 \midrule
-K 曲线 & $K=1/2/3/5$ 的 X+H5 & +0.6543 / +0.8890 / +0.9567 / +1.0054 \\
-g 扫描 & $g=1.00/1.02/1.05/1.08$ 的 X+H5 & +0.9448 / +0.9519 / +0.9567 / +0.9545 \\
-H5 扫描 & $\sigma=10/25/50$ 的 X+H5 & +0.3980 / +0.4552 / +0.9386 \\
-顺序消融 & 四种顺序 & +0.9363 / +0.9370 / +0.9386 / +0.9386 \\
-泊松 $\lambda=10$ & 拆分 / 共识 / +HF & +0.2684 / +0.6309 / +0.6062 \\
-泊松 $\lambda=25$ & 拆分 / 共识 / +HF & +0.5371 / +0.8152 / +0.8348 \\
-泊松 $\lambda=50$ & 拆分 / 共识 / +HF & +0.8051 / +1.0634 / +1.1170 \\
+Baseline & 26.3208 & -- & 单次均值 \\
+C only & 26.5188 & +0.1980 & \\
+G only & 26.3464 & +0.0256 & \\
+H only & 26.9770 & +0.6562 & \\
+C+G (X) & 26.5593 & +0.2385 & \\
+C+H & 27.2453 & +0.9245 & \\
+G+H & 26.9702 & +0.6494 & \\
+C+G+H & 27.2571 & +0.9363 & A 顺序；最佳 +0.9386 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -133,35 +161,24 @@ H5 扫描 & $\sigma=10/25/50$ 的 X+H5 & +0.3980 / +0.4552 / +0.9386 \\
 
 \subsection{计算开销}
 
-表~\ref{tab:efficiency} 汇总了单模型与组合的计算开销。单模型参数量为 $126{,}195$；在 RTX 5070 Ti Laptop、256$\times$256 输入下，单次 ZS-HPD 训练约需 $17$–$24$ s，训练峰值显存约 $178$ MB。由于两条组合都需要 $K=3$ 次训练和 $3$ 次前向，训练/推理成本约为单模型的 $3$ 倍；H5 和增益只增加很小的后处理开销。
+单模型参数量为 $126{,}195$；在 RTX 5070 Ti Laptop、256$\times$256 输入下，单次 ZS-HPD 训练约需 $17$–$24$ s，训练峰值显存约 $178$ MB。由于两条组合都需要 $K=3$ 次训练和 $3$ 次前向，训练/推理成本约为单模型的 $3$ 倍；H5 和增益只增加很小的后处理开销。
 
 \begin{table}[t]
 \centering
-\caption{单模型与组合的计算开销（RTX 5070 Ti Laptop，256$\times$256）。}
-\label{tab:efficiency}
+\caption{初步的预算分配对照（Kodak24，$\sigma=25$）。}
+\label{tab:budget}
 \small
-\begin{tabular}{lc}
+\begin{tabular}{lcc}
 \toprule
-指标 & 数值 \\
+设置 & PSNR & $\Delta$PSNR \\
 \midrule
-单模型参数量 & 126,195 \\
-单次训练时间 & 约 17–24 s \\
-单次训练峰值显存 & 约 178 MB \\
-组合训练/推理成本 & 约 3$\times$ 单模型 \\
-H5 后处理 & $O(1)$ 逐通道 LUT \\
-高频增益 & 1 次 FFT/IFFT \\
+单次训练，1500 步 & 29.7843 & -- \\
+单次训练，4500 步 & 28.4648 & $-$1.315 \\
+3$\times$500 共识 & 29.3286 & $-$0.456 \\
+3$\times$1500 共识 & 29.9667 & +0.182 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{限制}
-\label{sec:limitations}
+表~\ref{tab:budget} 初步检验“增加计算量本身能否解释增益”。把单次训练直接延长到 4500 步，PSNR 降到 $28.4648$（$-1.315$ dB）；把预算摊成 3$\times$500 也只有 $29.3286$（$-0.456$ dB）；而 3$\times$1500 共识提升到 $29.9667$（$+0.182$ dB）。4500 步使用扩展的学习率调度，并不是完全调优的等预算基线；严格的等预算对照仍是未来工作。但这些负结果说明，简单地重新分配预算并不能免费替代独立训练的共识。
 
-本文的结论有四个明确边界：
-\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-  \item \textbf{单噪声实例。}每张图每档只使用一个噪声实例，三个训练种子共享同一张噪声图；因此本文的方差主要是训练方差，不包含噪声实例方差。
-  \item \textbf{固定裁幅。}所有实验在 $256\times256$ 中心裁幅上进行，没有验证全分辨率或分块推理时的拼接伪影。
-  \item \textbf{缺少 SOTA 对比。}本文只重跑了 ZS-HPD 基线并叠加组合，没有同条件重跑 BM3D、DnCNN、Self2Self、Pixel2Pixel 等方法。
-  \item \textbf{合成噪声。}没有覆盖 PolyU、SIDD、FMD 等真实噪声/显微噪声数据集。
-\end{enumerate}
-这些限制决定了本文的定位是“组合增强的实证研究”，而不是“全面超越现有方法的 SOTA 论文”。
