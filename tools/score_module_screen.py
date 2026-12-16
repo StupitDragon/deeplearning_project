@@ -18,7 +18,8 @@ sys.path.insert(0, str(PAPER / "upstream"))
 from utils import ssim_torch  # noqa: E402
 
 OUT = PAPER / "reports" / "_module_screen_20261212"
-PARAMS = {"baseline": 126195, "wave": 127639, "simplegate": 130084, "direction": 127348}
+PARAMS = {"baseline": 126195, "wave": 127639, "simplegate": 130084, "direction": 127348,
+          "dynamic": 126588, "neighbors": 127348}
 NAMES = [f"kodim{i:02d}" for i in range(1, 7)]
 
 
@@ -52,7 +53,20 @@ def masks(rgb):
     low, high = np.quantile(power, [0.25, 0.75])
     strong = power >= high
     return {"strong": strong, "edge": strong & (coherence >= 0.5),
-            "texture": strong & (coherence < 0.5), "flat": power <= low}
+            "texture": strong & (coherence < 0.5), "flat": power <= low,
+            "repeat": strong & repeats(y)}
+
+
+def repeats(y):
+    # 与调研附录 B 相同：16×16 窗口内步长 2 的 5×5 亮度块，归一化相关 ≥0.85，两块相隔至少 6 像素。
+    pos = np.indices((8, 8)).reshape(2, 64).T * 2
+    apart = np.max(abs(pos[:, None] - pos[None, :]), axis=-1) >= 6
+    p = np.lib.stride_tricks.sliding_window_view(np.pad(y, 2, mode="reflect"), (5, 5))[::2, ::2]
+    p = p.reshape(16, 8, 16, 8, 25).transpose(0, 2, 1, 3, 4).reshape(-1, 64, 25)
+    p = p - p.mean(-1, keepdims=True)
+    p = p / (np.linalg.norm(p, axis=-1, keepdims=True) + 1e-12)
+    match = (((p @ p.transpose(0, 2, 1)) >= 0.85) & apart).any(-1)
+    return match.reshape(16, 16, 8, 8).transpose(0, 2, 1, 3).reshape(128, 128).repeat(2, 0).repeat(2, 1)
 
 
 def sha(t):
@@ -102,9 +116,15 @@ def collect(root, variant, baseline):
         check(image["params"] == PARAMS[variant] and image["steps"] == 1500
               and not image["early_stopped"] and image["seed"] == int(root.name) * 1000 + i,
               f"{name} 参数量、种子或步数不符")
-        samples = [m for m in metrics if m["image"] == image["name"]]
-        check([m["step"] for m in samples] == list(range(50, 1501, 50))
-              and all(math.isfinite(m["loss"]) for m in samples), f"{name} 迭代日志异常")
+        samples = {}
+        for m in metrics:
+            # 断点续跑会重写断点之后的记录：保留最后一条，并要求被覆盖记录的损失与它相同。
+            if m["image"] == image["name"]:
+                check(m["step"] not in samples or samples[m["step"]]["loss"] == m["loss"],
+                      f"{name} 第 {m['step']} 步续跑前后损失不同")
+                samples[m["step"]] = m
+        check(list(samples) == list(range(50, 1501, 50))
+              and all(math.isfinite(m["loss"]) for m in samples.values()), f"{name} 迭代日志异常")
         row = measure(folder, name, image, read(root / "baseline" / f"{name}.json"))
         base = row if baseline is None else baseline["rows"][i]
         row.update(delta_psnr=row["psnr"] - base["psnr"], delta_ssim=row["ssim"] - base["ssim"])

@@ -1,0 +1,57 @@
+2026-11-28 15:45:05,021 - INFO - Successfully loaded configuration from: ../configs/upstream_baseline_img01_s25.toml
+2026-11-28 15:45:05,022 - INFO - Configuration:
+  paths:[
+    name: upstream_baseline_img01_s25
+    results_path: ./result
+    is_save: True
+    dataset_path: ../datasets/_smoke_single
+  ]
+  device:[
+    type: auto
+  ]
+  noise:[
+    type: gaussian
+    level: 25
+  ]
+  training:[
+    M: 8
+    max_epoch: 1500
+    lr: 0.001
+    step_size: 1000
+    gamma: 0.5
+    patch_size: 9
+    sigma: 15
+    num_random_candidates_per_anchor: 1024
+    anchor_processing_batch_size: 2048
+    similarity_metric: l1
+    local_search_radius: 10
+    local_sample_ratio: 0.9
+  ]
+  epoch:[
+    run_epoch: 1
+    start_epocch: 500
+  ]
+
+2026-11-28 15:45:05,023 - INFO - Found 1 images in ../datasets/_smoke_single
+2026-11-28 15:45:05,024 - INFO - Will attempt to process 1 images.
+2026-11-28 15:45:05,055 - INFO - Starting experiment: upstream_baseline_img01_s25
+2026-11-28 15:45:05,055 - INFO - Using device: cuda
+2026-11-28 15:45:05,055 - INFO - Noise type: Gaussian, Level: 25 (0-255 scale, scaling handled by add_noise)
+
+2026-11-28 15:45:05,055 - INFO - Beginning processing of images...
+2026-11-28 15:45:05,186 - INFO - --- Processing image 1/1: kodim01.png ---
+2026-11-28 15:45:22,473 - INFO - Image kodim01.png, Epoch 1000/1500, ,zs_loss: 0.4408  ,up_loss:0.2142 
+2026-11-28 15:45:30,441 - INFO - Finished processing kodim01.png. Time: 25.22 sec, Initial PSNR: 20.3243 dB, Final PSNR: 27.4921 dB, ssim : 0.8242, param : 126195,
+2026-11-28 15:45:30,468 - INFO - Finished processing all images.
+
+2026-11-28 15:45:30,469 - INFO - --- Experiment Summary ---
+2026-11-28 15:45:30,469 - INFO - Experiment Name: upstream_baseline_img01_s25
+2026-11-28 15:45:30,469 - INFO - Processed 1 images successfully out of 1 found.
+2026-11-28 15:45:30,469 - INFO - Average Initial PSNR (noisy): 20.3243 dB
+2026-11-28 15:45:30,469 - INFO - Average Final PSNR (denoised): 27.4921 dB
+2026-11-28 15:45:30,469 - INFO - Average PSNR Improvement: 7.1678 dB
+2026-11-28 15:45:30,469 - INFO - Average ssim : 0.8242 dB
+2026-11-28 15:45:30,469 - INFO - Total processing time for successful images: 25.22 seconds
+2026-11-28 15:45:30,469 - INFO - Average processing time per image: 25.22 seconds
+2026-11-28 15:45:30,470 - INFO - Average Final PSNR (denoised): 27.4921 dB, Max Final PSNR (denoised): 27.4921 dB ,Min Final PSNR (denoised): 27.4921 dB
+2026-11-28 15:45:30,471 - INFO - Average Final SSIM (denoised): 0.8242 var: 0.000000, Max Final SSIM (denoised): 0.8242 ,Min Final SSIM (denoised): 0.8242

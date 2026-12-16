@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>checkpoint 时序集成对比</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>body{font-family:sans-serif;max-width:1000px;margin:20px auto;padding:0 20px;}
+h1{font-size:20px;} .sum{background:#f5f7fa;padding:12px 16px;border-radius:8px;margin:12px 0;line-height:1.6;}
+canvas{max-height:400px;}</style></head><body>
+<h1>ZS-HPD · checkpoint 时序集成（step1100~1500 等权平均）</h1>
+<div class="sum">
+<b>Kodak24 σ=25 平均</b>：单 step1500 = <b>29.7740 dB</b> → 时序集成 = <b>29.8063 dB</b>，
+<span style="color:#c0392b;font-weight:bold">ΔPSNR = +0.0323 dB</span>（12/24 张为正）<br>
+机制：单图训练 PSNR 在收敛末段震荡，最终权重可能落在震荡低谷；取多个 checkpoint 去噪输出平均可平滑震荡。零重训、纯推理。
+</div>
+<canvas id="c1"></canvas>
+<script>
+const names=["kodim01", "kodim02", "kodim03", "kodim04", "kodim05", "kodim06", "kodim07", "kodim08", "kodim09", "kodim10", "kodim11", "kodim12", "kodim13", "kodim14", "kodim15", "kodim16", "kodim17", "kodim18", "kodim19", "kodim20", "kodim21", "kodim22", "kodim23", "kodim24"];
+const single=[27.4987, 31.0904, 31.8808, 33.5971, 27.3212, 27.4759, 30.6052, 28.2282, 33.1987, 33.9242, 26.9746, 30.9387, 25.0753, 28.2565, 30.2028, 30.4178, 31.3651, 27.1354, 29.8989, 28.7058, 28.3674, 29.2309, 32.1477, 31.0393];
+const ens=[27.4893, 31.1668, 31.8556, 33.5909, 27.4126, 27.5109, 30.614, 28.4136, 33.1899, 33.9037, 27.0617, 30.9138, 25.1101, 28.2315, 30.2482, 30.392, 31.3785, 27.4187, 29.883, 28.8118, 28.3574, 29.2123, 32.1306, 31.0545];
+const deltas=[-0.009, 0.076, -0.025, -0.006, 0.091, 0.035, 0.009, 0.185, -0.009, -0.02, 0.087, -0.025, 0.035, -0.025, 0.045, -0.026, 0.013, 0.283, -0.016, 0.106, -0.01, -0.019, -0.017, 0.015];
+new Chart(c1,{type:'line',data:{labels:names,datasets:[
+{label:'单 step1500',data:single,borderColor:'#95a5a6',backgroundColor:'#95a5a6',pointRadius:2},
+{label:'时序集成',data:ens,borderColor:'#c0392b',backgroundColor:'#c0392b',pointRadius:2}]},
+options:{plugins:{title:{display:true,text:'逐图 PSNR 对比（dB）'}}},
+scales:{y:{title:{display:true,text:'PSNR (dB)'}}}});
+</script></body></html>

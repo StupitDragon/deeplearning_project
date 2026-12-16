@@ -39,6 +39,8 @@ from candidate_blocks import BLOCKS, ModuleCNN
 ARCH_CHOICES = ("baseline", "dilated", "attention", "unet", *BLOCKS)
 
 ARCH_LABELS = {
+    "dynamic": "逐像素动态滤波（conv5）",
+    "neighbors": "窗口内相似特征聚合（conv5）",
     "wave": "小波子带残差（conv4）",
     "simplegate": "SimpleGate（conv4）",
     "direction": "方向梯度分支（conv2）",

@@ -1,0 +1,221 @@
+共消耗时间 :0.7047
+PSPLIT kodim01 0 orig        psnr=24.8078 ssim=0.71120 train=20.1s
+PSPLIT kodim01 0 pois_split  psnr=25.0326 ssim=0.72925 train=14.6s
+共消耗时间 :0.6433
+PSPLIT kodim02 0 orig        psnr=28.9503 ssim=0.73053 train=20.1s
+PSPLIT kodim02 0 pois_split  psnr=29.1862 ssim=0.74560 train=14.3s
+共消耗时间 :0.6448
+PSPLIT kodim03 0 orig        psnr=29.2973 ssim=0.79219 train=20.0s
+PSPLIT kodim03 0 pois_split  psnr=29.3837 ssim=0.80751 train=14.6s
+共消耗时间 :0.5824
+PSPLIT kodim04 0 orig        psnr=31.1101 ssim=0.80457 train=19.7s
+PSPLIT kodim04 0 pois_split  psnr=31.2747 ssim=0.82165 train=14.3s
+共消耗时间 :0.6434
+PSPLIT kodim05 0 orig        psnr=24.3346 ssim=0.80098 train=19.6s
+PSPLIT kodim05 0 pois_split  psnr=24.7210 ssim=0.81115 train=14.3s
+共消耗时间 :0.5826
+PSPLIT kodim06 0 orig        psnr=24.2586 ssim=0.64754 train=19.6s
+PSPLIT kodim06 0 pois_split  psnr=24.4267 ssim=0.66448 train=14.7s
+共消耗时间 :0.6476
+PSPLIT kodim07 0 orig        psnr=27.4059 ssim=0.80453 train=20.0s
+PSPLIT kodim07 0 pois_split  psnr=27.3282 ssim=0.80564 train=15.0s
+共消耗时间 :0.5874
+PSPLIT kodim08 0 orig        psnr=25.0670 ssim=0.78155 train=20.9s
+PSPLIT kodim08 0 pois_split  psnr=25.1626 ssim=0.79023 train=16.3s
+共消耗时间 :0.6670
+PSPLIT kodim09 0 orig        psnr=29.3891 ssim=0.80447 train=20.8s
+PSPLIT kodim09 0 pois_split  psnr=29.4383 ssim=0.81536 train=15.5s
+共消耗时间 :0.5859
+PSPLIT kodim10 0 orig        psnr=29.8729 ssim=0.73180 train=21.0s
+PSPLIT kodim10 0 pois_split  psnr=30.1114 ssim=0.75850 train=15.8s
+共消耗时间 :0.6462
+PSPLIT kodim11 0 orig        psnr=24.0708 ssim=0.69780 train=20.2s
+PSPLIT kodim11 0 pois_split  psnr=24.7292 ssim=0.73030 train=14.4s
+共消耗时间 :0.5836
+PSPLIT kodim12 0 orig        psnr=27.4434 ssim=0.65761 train=20.0s
+PSPLIT kodim12 0 pois_split  psnr=27.7235 ssim=0.66885 train=14.2s
+共消耗时间 :0.5851
+PSPLIT kodim13 0 orig        psnr=22.2409 ssim=0.53857 train=20.1s
+PSPLIT kodim13 0 pois_split  psnr=23.2354 ssim=0.59397 train=14.0s
+共消耗时间 :0.6433
+PSPLIT kodim14 0 orig        psnr=24.9415 ssim=0.72134 train=19.9s
+PSPLIT kodim14 0 pois_split  psnr=25.0281 ssim=0.73528 train=14.1s
+共消耗时间 :0.6448
+PSPLIT kodim15 0 orig        psnr=27.7949 ssim=0.74258 train=20.3s
+PSPLIT kodim15 0 pois_split  psnr=28.0426 ssim=0.75447 train=15.6s
+共消耗时间 :0.5860
+PSPLIT kodim16 0 orig        psnr=27.6851 ssim=0.69862 train=21.0s
+PSPLIT kodim16 0 pois_split  psnr=28.0963 ssim=0.71371 train=15.8s
+共消耗时间 :0.5851
+PSPLIT kodim17 0 orig        psnr=27.8855 ssim=0.73354 train=20.9s
+PSPLIT kodim17 0 pois_split  psnr=27.9123 ssim=0.74262 train=14.9s
+共消耗时间 :0.5833
+PSPLIT kodim18 0 orig        psnr=24.6962 ssim=0.75029 train=21.1s
+PSPLIT kodim18 0 pois_split  psnr=25.7772 ssim=0.76948 train=16.2s
+共消耗时间 :0.5877
+PSPLIT kodim19 0 orig        psnr=26.1604 ssim=0.72623 train=20.9s
+PSPLIT kodim19 0 pois_split  psnr=26.1916 ssim=0.73451 train=15.6s
+共消耗时间 :0.5860
+PSPLIT kodim20 0 orig        psnr=27.5468 ssim=0.83426 train=20.8s
+PSPLIT kodim20 0 pois_split  psnr=27.8478 ssim=0.85633 train=15.7s
+共消耗时间 :0.6600
+PSPLIT kodim21 0 orig        psnr=25.2319 ssim=0.73671 train=21.4s
+PSPLIT kodim21 0 pois_split  psnr=25.6504 ssim=0.76835 train=16.1s
+共消耗时间 :0.6516
+PSPLIT kodim22 0 orig        psnr=26.2727 ssim=0.69611 train=21.1s
+PSPLIT kodim22 0 pois_split  psnr=26.3061 ssim=0.70498 train=15.9s
+共消耗时间 :0.6496
+PSPLIT kodim23 0 orig        psnr=28.5437 ssim=0.82287 train=21.4s
+PSPLIT kodim23 0 pois_split  psnr=28.7486 ssim=0.83924 train=16.4s
+共消耗时间 :0.5851
+PSPLIT kodim24 0 orig        psnr=27.2759 ssim=0.71959 train=20.9s
+PSPLIT kodim24 0 pois_split  psnr=27.3693 ssim=0.71826 train=16.5s
+共消耗时间 :0.5879
+PSPLIT kodim01 1 orig        psnr=24.4169 ssim=0.68321 train=21.6s
+PSPLIT kodim01 1 pois_split  psnr=24.5647 ssim=0.70307 train=16.8s
+共消耗时间 :0.6650
+PSPLIT kodim02 1 orig        psnr=28.2345 ssim=0.71089 train=21.3s
+PSPLIT kodim02 1 pois_split  psnr=28.6018 ssim=0.72137 train=16.1s
+共消耗时间 :0.5859
+PSPLIT kodim03 1 orig        psnr=28.9528 ssim=0.77739 train=20.5s
+PSPLIT kodim03 1 pois_split  psnr=29.1912 ssim=0.79448 train=16.1s
+共消耗时间 :0.6445
+PSPLIT kodim04 1 orig        psnr=31.0799 ssim=0.81595 train=21.6s
+PSPLIT kodim04 1 pois_split  psnr=31.0966 ssim=0.82434 train=16.7s
+共消耗时间 :0.5885
+PSPLIT kodim05 1 orig        psnr=24.2447 ssim=0.79728 train=21.4s
+PSPLIT kodim05 1 pois_split  psnr=24.6239 ssim=0.81235 train=15.8s
+共消耗时间 :0.5865
+PSPLIT kodim06 1 orig        psnr=24.2436 ssim=0.64158 train=20.8s
+PSPLIT kodim06 1 pois_split  psnr=24.4599 ssim=0.66513 train=15.3s
+共消耗时间 :0.5875
+PSPLIT kodim07 1 orig        psnr=26.8696 ssim=0.79736 train=20.6s
+PSPLIT kodim07 1 pois_split  psnr=27.0806 ssim=0.80015 train=15.3s
+共消耗时间 :0.5872
+PSPLIT kodim08 1 orig        psnr=25.1391 ssim=0.78349 train=20.7s
+PSPLIT kodim08 1 pois_split  psnr=25.1906 ssim=0.78594 train=14.8s
+共消耗时间 :0.6496
+PSPLIT kodim09 1 orig        psnr=29.5781 ssim=0.80929 train=21.3s
+PSPLIT kodim09 1 pois_split  psnr=29.7079 ssim=0.82788 train=15.0s
+共消耗时间 :0.5849
+PSPLIT kodim10 1 orig        psnr=30.2759 ssim=0.77500 train=20.9s
+PSPLIT kodim10 1 pois_split  psnr=30.4996 ssim=0.79439 train=15.7s
+共消耗时间 :0.5833
+PSPLIT kodim11 1 orig        psnr=24.4488 ssim=0.71482 train=21.1s
+PSPLIT kodim11 1 pois_split  psnr=24.8555 ssim=0.72972 train=15.4s
+共消耗时间 :0.6450
+PSPLIT kodim12 1 orig        psnr=27.6909 ssim=0.67135 train=21.2s
+PSPLIT kodim12 1 pois_split  psnr=27.8407 ssim=0.68038 train=15.1s
+共消耗时间 :0.5853
+PSPLIT kodim13 1 orig        psnr=22.4126 ssim=0.54763 train=20.8s
+PSPLIT kodim13 1 pois_split  psnr=22.3962 ssim=0.57311 train=15.6s
+共消耗时间 :0.5831
+PSPLIT kodim14 1 orig        psnr=24.8587 ssim=0.71816 train=20.7s
+PSPLIT kodim14 1 pois_split  psnr=25.2091 ssim=0.73810 train=15.0s
+共消耗时间 :0.6467
+PSPLIT kodim15 1 orig        psnr=27.6662 ssim=0.73657 train=20.7s
+PSPLIT kodim15 1 pois_split  psnr=27.7990 ssim=0.74841 train=15.2s
+共消耗时间 :0.5846
+PSPLIT kodim16 1 orig        psnr=27.4506 ssim=0.68364 train=20.3s
+PSPLIT kodim16 1 pois_split  psnr=27.8656 ssim=0.70456 train=15.4s
+共消耗时间 :0.5833
+PSPLIT kodim17 1 orig        psnr=28.0332 ssim=0.74349 train=20.7s
+PSPLIT kodim17 1 pois_split  psnr=28.0465 ssim=0.75612 train=14.8s
+共消耗时间 :0.5844
+PSPLIT kodim18 1 orig        psnr=24.7166 ssim=0.74255 train=20.6s
+PSPLIT kodim18 1 pois_split  psnr=25.8761 ssim=0.76568 train=15.4s
+共消耗时间 :0.5870
+PSPLIT kodim19 1 orig        psnr=26.1342 ssim=0.73105 train=20.7s
+PSPLIT kodim19 1 pois_split  psnr=26.0749 ssim=0.73651 train=15.2s
+共消耗时间 :0.6518
+PSPLIT kodim20 1 orig        psnr=27.5483 ssim=0.83349 train=20.6s
+PSPLIT kodim20 1 pois_split  psnr=27.9952 ssim=0.85318 train=14.9s
+共消耗时间 :0.6555
+PSPLIT kodim21 1 orig        psnr=25.5170 ssim=0.75505 train=20.3s
+PSPLIT kodim21 1 pois_split  psnr=25.8015 ssim=0.77600 train=15.0s
+共消耗时间 :0.5872
+PSPLIT kodim22 1 orig        psnr=26.4162 ssim=0.70655 train=20.3s
+PSPLIT kodim22 1 pois_split  psnr=26.3372 ssim=0.70089 train=15.7s
+共消耗时间 :0.5838
+PSPLIT kodim23 1 orig        psnr=28.4963 ssim=0.82097 train=20.9s
+PSPLIT kodim23 1 pois_split  psnr=28.5855 ssim=0.83253 train=15.4s
+共消耗时间 :0.5844
+PSPLIT kodim24 1 orig        psnr=27.6155 ssim=0.73873 train=20.8s
+PSPLIT kodim24 1 pois_split  psnr=27.3941 ssim=0.72171 train=15.4s
+共消耗时间 :0.5874
+PSPLIT kodim01 2 orig        psnr=24.6785 ssim=0.70015 train=20.9s
+PSPLIT kodim01 2 pois_split  psnr=24.8592 ssim=0.71526 train=15.8s
+共消耗时间 :0.5861
+PSPLIT kodim02 2 orig        psnr=28.5694 ssim=0.71699 train=20.9s
+PSPLIT kodim02 2 pois_split  psnr=28.9072 ssim=0.74067 train=15.4s
+共消耗时间 :0.5846
+PSPLIT kodim03 2 orig        psnr=29.0870 ssim=0.78449 train=20.6s
+PSPLIT kodim03 2 pois_split  psnr=29.2211 ssim=0.79772 train=14.9s
+共消耗时间 :0.6443
+PSPLIT kodim04 2 orig        psnr=31.0923 ssim=0.81390 train=20.5s
+PSPLIT kodim04 2 pois_split  psnr=31.1044 ssim=0.82012 train=15.2s
+共消耗时间 :0.6459
+PSPLIT kodim05 2 orig        psnr=24.4687 ssim=0.80026 train=20.4s
+PSPLIT kodim05 2 pois_split  psnr=24.8298 ssim=0.81108 train=15.7s
+共消耗时间 :0.6534
+PSPLIT kodim06 2 orig        psnr=24.2929 ssim=0.64652 train=20.8s
+PSPLIT kodim06 2 pois_split  psnr=24.4150 ssim=0.66120 train=15.1s
+共消耗时间 :0.6464
+PSPLIT kodim07 2 orig        psnr=27.2426 ssim=0.80551 train=20.6s
+PSPLIT kodim07 2 pois_split  psnr=27.3932 ssim=0.81228 train=15.1s
+共消耗时间 :0.5841
+PSPLIT kodim08 2 orig        psnr=25.1809 ssim=0.78590 train=20.3s
+PSPLIT kodim08 2 pois_split  psnr=25.1666 ssim=0.78589 train=15.4s
+共消耗时间 :0.5841
+PSPLIT kodim09 2 orig        psnr=29.5789 ssim=0.81159 train=20.6s
+PSPLIT kodim09 2 pois_split  psnr=29.4948 ssim=0.81212 train=15.0s
+共消耗时间 :0.6447
+PSPLIT kodim10 2 orig        psnr=30.0371 ssim=0.74949 train=20.3s
+PSPLIT kodim10 2 pois_split  psnr=30.1627 ssim=0.75823 train=15.5s
+共消耗时间 :0.6493
+PSPLIT kodim11 2 orig        psnr=24.2833 ssim=0.70186 train=20.3s
+PSPLIT kodim11 2 pois_split  psnr=24.9104 ssim=0.73295 train=15.6s
+共消耗时间 :0.5850
+PSPLIT kodim12 2 orig        psnr=27.4604 ssim=0.65245 train=20.0s
+PSPLIT kodim12 2 pois_split  psnr=27.7194 ssim=0.67197 train=14.6s
+共消耗时间 :0.5846
+PSPLIT kodim13 2 orig        psnr=22.9902 ssim=0.56535 train=20.3s
+PSPLIT kodim13 2 pois_split  psnr=23.5413 ssim=0.61392 train=14.5s
+共消耗时间 :0.6568
+PSPLIT kodim14 2 orig        psnr=24.8269 ssim=0.71772 train=19.9s
+PSPLIT kodim14 2 pois_split  psnr=24.8033 ssim=0.73247 train=14.7s
+共消耗时间 :0.6433
+PSPLIT kodim15 2 orig        psnr=27.7637 ssim=0.74146 train=20.2s
+PSPLIT kodim15 2 pois_split  psnr=27.9068 ssim=0.75130 train=14.4s
+共消耗时间 :0.5835
+PSPLIT kodim16 2 orig        psnr=27.6014 ssim=0.69910 train=19.9s
+PSPLIT kodim16 2 pois_split  psnr=28.0078 ssim=0.71637 train=14.2s
+共消耗时间 :0.6466
+PSPLIT kodim17 2 orig        psnr=27.3486 ssim=0.70157 train=19.6s
+PSPLIT kodim17 2 pois_split  psnr=25.7268 ssim=0.61599 train=14.2s
+共消耗时间 :0.6441
+PSPLIT kodim18 2 orig        psnr=24.9182 ssim=0.75428 train=20.0s
+PSPLIT kodim18 2 pois_split  psnr=26.1838 ssim=0.77354 train=14.4s
+共消耗时间 :0.5846
+PSPLIT kodim19 2 orig        psnr=26.0132 ssim=0.72868 train=20.1s
+PSPLIT kodim19 2 pois_split  psnr=26.0906 ssim=0.73435 train=14.2s
+共消耗时间 :0.6455
+PSPLIT kodim20 2 orig        psnr=27.6892 ssim=0.83211 train=20.0s
+PSPLIT kodim20 2 pois_split  psnr=28.0620 ssim=0.85688 train=14.3s
+共消耗时间 :0.6495
+PSPLIT kodim21 2 orig        psnr=25.6591 ssim=0.75602 train=19.9s
+PSPLIT kodim21 2 pois_split  psnr=25.7239 ssim=0.77222 train=14.2s
+共消耗时间 :0.5834
+PSPLIT kodim22 2 orig        psnr=26.3312 ssim=0.69697 train=20.1s
+PSPLIT kodim22 2 pois_split  psnr=26.3683 ssim=0.70251 train=14.4s
+共消耗时间 :0.5845
+PSPLIT kodim23 2 orig        psnr=28.3527 ssim=0.81095 train=20.1s
+PSPLIT kodim23 2 pois_split  psnr=28.4729 ssim=0.82925 train=14.4s
+共消耗时间 :0.6451
+PSPLIT kodim24 2 orig        psnr=27.5931 ssim=0.74152 train=20.3s
+PSPLIT kodim24 2 pois_split  psnr=27.7689 ssim=0.75081 train=14.7s
+
+SUMMARY orig        PSNR=26.7692 SSIM=0.73800 train=20.5s steady=13.6s
+SUMMARY pois_split  PSNR=26.9814 SSIM=0.75132 train=15.2s steady=10.0s
+PAIRED pois_split-orig dPSNR=+0.1575 CI95=[-0.0316,+0.3466] wins=20/24 degraded=4/24 rawMSE_reduction=+2.98%
+DONE

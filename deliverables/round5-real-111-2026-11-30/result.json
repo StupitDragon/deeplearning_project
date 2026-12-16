@@ -1,0 +1,20 @@
+{
+  "experiment": "zs-hpd-20261130-164631-cefb",
+  "input": "test/111.png",
+  "size": [
+    236,
+    191
+  ],
+  "noise": "gaussian σ=25",
+  "steps": 1500,
+  "seed": 1234,
+  "psnr_noisy": 20.5527,
+  "psnr_denoised": 34.24,
+  "ssim_denoised": 0.915,
+  "zoom_box": [
+    80,
+    100,
+    80,
+    80
+  ]
+}

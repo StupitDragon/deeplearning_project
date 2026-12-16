@@ -1,0 +1,55 @@
+# 时序集成实验：paper 逻辑 baseline，但保留全部中间 checkpoint
+# 目的：与历史 baseline（seed=2026，平均 PSNR≈29.77）对齐变量，
+#       同时 keep_last 调大，保留 step100~1500 的全部 checkpoint，供离线时序集成评估。
+# 唯一与 standard_kodak24_s25.toml 的差别：seed=2026、keep_last=100000。
+[experiment]
+mode = "standard"
+name = "kodak24-gaussian-s25-ckpt-ensemble"
+purpose = "时序集成实验：保留中间 checkpoint 的 paper 逻辑 baseline"
+seed = 2026
+
+[dataset]
+name = "kodak24"
+path = "datasets/kodak24"
+images = []
+crop = 256
+max_images = 0
+
+[noise]
+type = "gaussian"
+level = 25
+
+[training]
+max_epoch = 1500
+lr = 0.001
+optimizer = "adamw"
+patch_size = 9
+M = 8
+sigma_g = 15
+num_random_candidates_per_anchor = 1024
+anchor_processing_batch_size = 2048
+similarity_metric = "l1"
+scheduler_milestones = [500, 1000]
+scheduler_gamma = 0.5
+auto_override_by_noise = true
+log_interval = 25
+
+[loss]
+alpha = 0.5
+beta = 1.0
+radius_ratio = 0.2
+mask = "soft"
+
+[device]
+type = "auto"
+index = 0
+
+[checkpoint]
+interval = 100
+keep_last = 100000
+keep_intermediate_all = true
+
+[innovation]
+spectral_weight = "paper"
+global_sampling = "paper"
+early_stop = false

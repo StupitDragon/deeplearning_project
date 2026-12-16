@@ -1,0 +1,16 @@
+{
+  "gaussian_smoke": {
+    "image": "kodim01",
+    "seed": 1234,
+    "psnr": 24.7086,
+    "tolerance_db": 0.10
+  },
+  "poisson_smoke": {
+    "image": "kodim01",
+    "lambda": 50,
+    "run": 0,
+    "psnr": 28.3859,
+    "tolerance_db": 0.10
+  },
+  "note": "同一台 RTX 5070 Ti Laptop 的归档值；换 GPU 允许小差异。若超过 tolerance，先查环境/噪声/代码，不要直接接受。"
+}

@@ -9,7 +9,8 @@
 - [x] 核对[原论文](https://openaccess.thecvf.com/content/CVPR2026/papers/Zhao_Zero-Shot_Image_Denoising_via_Hybrid_Prior-Guided_Pseudo_Sample_Generation_CVPR_2026_paper.pdf)、[官方网络](../papers/ZS-HPD/upstream/model.py)、[已有结构](../papers/ZS-HPD/reproduction/arch.py)和[训练流程](../papers/ZS-HPD/reproduction/engine.py)。排除已测的空洞卷积、SE 通道注意力与轻量 U-Net。
 - [x] 检索五类模块的原始论文，设计适配单图训练的简化版本。论文提供设计依据，具体层位、门控和通道数是本次方案，尚未做全球首创性判定。
 - [x] 对 Kodak24 既有输出做分区误差分析。在 CPU 内存中检查五个原型的参数量、原网络等价性、尺寸与反向传播，附复核代码。
-- [ ] 后续实验可依次进行单模块训练、去除关键机制的对照、三种子复核和外部数据集验证。当前没有新模块的 PSNR、SSIM、耗时或显存实测。
+- [x] 五个模块各完成单模块训练（Kodak01–06、σ=25、seed=1234、1500 步，与基线配对），平均 ΔPSNR 均为负，无一达到 +0.10 dB，见[筛选报告](../papers/ZS-HPD/reports/module_screen.md)。
+- [ ] 去除关键机制的对照、三种子复核和外部数据集验证：按首轮协议暂不进行。
 
 ## 插入方式与选择依据
 

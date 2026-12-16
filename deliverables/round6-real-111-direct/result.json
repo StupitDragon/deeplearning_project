@@ -1,0 +1,21 @@
+{
+  "image": "test\\111.png",
+  "size": [
+    236,
+    191
+  ],
+  "hyper": {
+    "sigma": 20.0,
+    "patch": 7,
+    "M": 10,
+    "steps": 1500,
+    "lr": 0.0005,
+    "seed": 1234,
+    "added_noise": null
+  },
+  "noise_estimate_before": 0.001,
+  "noise_estimate_after": 0.0005,
+  "mean_abs_change": 0.00346,
+  "peak_mem_mb": 513.5,
+  "seconds": 22.3
+}

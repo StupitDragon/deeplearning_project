@@ -15,6 +15,7 @@ from model import dual_band_freq_loss
 
 @pytest.mark.parametrize("variant,extra,position", [
     ("wave", 1444, 4), ("simplegate", 3889, 4), ("direction", 1153, 2),
+    ("dynamic", 393, 5), ("neighbors", 1153, 5),
 ])
 def test_module(variant, extra, position):
     cfg = {"arch": {"variant": variant}}
@@ -46,4 +47,4 @@ def test_module(variant, extra, position):
 
 def test_distinct_hashes():
     assert len({training_fingerprint({"arch": {"variant": v}})
-                for v in ("wave", "simplegate", "direction", "baseline")}) == 4
+                for v in ("wave", "simplegate", "direction", "dynamic", "neighbors", "baseline")}) == 6

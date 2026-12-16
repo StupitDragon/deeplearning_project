@@ -12,7 +12,7 @@ import torch
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "ZS-HPD"
 SOURCE = PAPER / "experiments" / "zs-hpd-20261130-161805-99ef" / "config.json"
 DEFAULT_OUT = PAPER / "reports" / "_module_screen_20261212"
-VARIANTS = ("baseline", "wave", "simplegate", "direction")
+VARIANTS = ("baseline", "wave", "simplegate", "direction", "dynamic", "neighbors")
 sys.path.insert(0, str(PAPER / "reproduction"))
 
 from engine import ExperimentRunner  # noqa: E402

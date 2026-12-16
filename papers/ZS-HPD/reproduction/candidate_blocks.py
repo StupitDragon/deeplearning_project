@@ -82,7 +82,62 @@ class Simple(ResidualBlock):
         return self.q(a * b)
 
 
+class Dynamic(ResidualBlock):
+    """逐像素预测八邻域权重，所有通道共享。"""
+
+    def __init__(self):
+        super().__init__()
+        self.weights = nn.Conv2d(48, 8, 1)
+
+    def delta(self, x):
+        h, w = x.shape[2:]
+        y = F.pad(x, (1,) * 4, mode="reflect")
+        weights = self.weights(x).softmax(1).split(1, dim=1)
+        return (
+            sum(
+                s * y[:, :, i // 3 : i // 3 + h, i % 3 : i % 3 + w]
+                for i, s in zip([0, 1, 2, 3, 5, 6, 7, 8], weights)
+            )
+            - x
+        )
+
+
+class Neighbors(ResidualBlock):
+    """在池化后的窗口内按余弦相似度软聚合，排除自身。"""
+
+    def __init__(self):
+        super().__init__()
+        self.emb, self.value, self.out = project(48, 8), project(48, 8), project(8, 48)
+
+    def delta(self, x):
+        n, _, h, w = x.shape
+        z = F.avg_pool2d(F.pad(x, (0, -w % 16, 0, -h % 16), mode="reflect"), 2)
+        r, c = z.shape[2] // 8, z.shape[3] // 8
+
+        def windows(y):
+            return y.reshape(n, 8, r, 8, c, 8).permute(0, 2, 4, 3, 5, 1).reshape(-1, 64, 8)
+
+        q, v = F.normalize(windows(self.emb(z)), dim=-1), windows(self.value(z))
+        logits = (q @ q.transpose(1, 2)) * 10
+        a = logits.masked_fill(
+            torch.eye(64, dtype=torch.bool, device=x.device), -torch.inf
+        ).softmax(-1)
+        d = (
+            (a @ v - v)
+            .reshape(n, r, c, 8, 8, 8)
+            .permute(0, 5, 1, 3, 2, 4)
+            .reshape(n, 8, 8 * r, 8 * c)
+        )
+        return self.out(
+            F.interpolate(d, scale_factor=2, mode="bilinear", align_corners=False)[
+                :, :, :h, :w
+            ]
+        )
+
+
 BLOCKS = {
+    "dynamic": (5, Dynamic),
+    "neighbors": (5, Neighbors),
     "wave": (4, Wave),
     "simplegate": (4, Simple),
     "direction": (2, Direction),
