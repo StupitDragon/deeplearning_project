@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>创新整合 · ZS-HPD 实验室</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--surface:#121e33;--line:#293d58;--fg:#edf3fc;--muted:#a0b1cb;--green:#55dfbd;--blue:#96baff;--orange:#ffbc85}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;margin:0}
+main{max-width:1300px;margin:auto;padding:22px 32px 56px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(26px,3vw,36px);letter-spacing:-.03em;font-weight:700}
+h2{font-size:20px}h3{font-size:15px}
+nav,.flex,.controls,.dl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{gap:26px;border-bottom:1px solid var(--line);margin-bottom:24px;padding-bottom:16px}
+nav strong{color:var(--green);border-bottom:2px solid;padding-bottom:16px;margin-bottom:-18px}
+nav a{color:var(--muted)}
+.flex{justify-content:space-between}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+button,select,.dl a{font:inherit;font-size:14px;border-radius:8px;border:1px solid #385170;background:#1a2a43;color:var(--fg);padding:7px 14px;cursor:pointer}
+button:hover,.dl a:hover{border-color:var(--green);text-decoration:none}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.dl a:first-child{color:#062f2b;background:var(--green);font-weight:650}
+small,.muted{font-size:13px;color:var(--muted)}
+.kicker{color:var(--green);font-size:12px;font-weight:650;letter-spacing:2px}
+header>p{color:var(--muted);margin-top:5px}
+#runstate{margin-left:auto;color:var(--muted);font-size:13px}
+#status,.panel,.stats{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:18px}
+#status p{margin-bottom:12px}progress{width:100%;accent-color:var(--green)}
+.segment{display:inline-flex;padding:3px;background:#091323;border:1px solid var(--line);border-radius:10px}
+.segment button{border:0;background:none;color:var(--muted);border-radius:7px;font-size:13px;line-height:1.5}
+.segment button[aria-pressed=true]{background:#23405a;color:white;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:18px 22px}
+#declines{margin-top:14px;gap:8px}
+#declines button{color:var(--orange);font-size:13px;padding:4px 8px}
+#declines button[aria-pressed=true]{border-color:var(--orange)}
+.stat{padding-left:20px;border-left:1px solid var(--line)}
+.stat:first-child{padding-left:0;border:0}
+.stat b{display:block;font-size:clamp(19px,2.5vw,28px);margin:3px 0}
+.green{color:var(--green)}.blue{color:var(--blue)}.down{color:var(--orange)}
+#method{margin-top:12px;font-size:14px;color:#c0cee4}
+#chart{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:16px 0 4px}
+.subchart h3{margin-bottom:8px}
+.bar{padding:6px 4px;width:100%;display:grid;grid-template-columns:56px 1fr 74px;align-items:center;gap:12px;font-size:14px;border:1px solid transparent;background:none;text-align:left}
+.bar.on{background:#203350;border-color:#466585}
+.bar:hover{background:#203350}
+.bar strong{text-align:right}
+.track{display:block;background:#223551;height:10px;border-radius:4px}
+.fill{display:block;height:100%;background:currentColor;border-radius:4px}
+.legend{display:flex;gap:16px;align-items:center;font-size:13px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;background:currentColor;margin-right:6px}
+#selection{color:var(--green)}
+#readout{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0}
+#readout figure{min-width:0}
+#readout img{width:100%;aspect-ratio:1;background:#081222;border-radius:7px;display:block}
+figcaption{font-size:14px;color:#d9e4f5;padding-top:6px}
+figcaption small{display:block}
+#readout figure:last-child img{outline:2px solid var(--green);outline-offset:2px}
+#perplot{display:flex;gap:4px;margin-top:14px}
+#perplot button{padding:4px 0 0;flex:1;min-width:0;color:var(--muted);font-size:11px;background:none;border:1px solid transparent}
+#perplot .col{height:68px;display:flex;align-items:flex-end;justify-content:center}
+#perplot i{display:block;width:68%;background:#648fba;border-radius:3px 3px 0 0}
+#perplot button[aria-pressed=true],#perplot button:hover{color:white;background:#203350;border-color:#43638c}
+#perplot button[aria-pressed=true] i{background:var(--green)}
+#perplot i.negative{background:var(--orange)}
+#selectedDelta{font-size:20px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;text-align:right;margin:10px 0}
+th{font-weight:500;color:var(--muted)}
+th,td{padding:10px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+tbody tr:hover,tbody tr.on{background:#203350}
+tbody button{border:0;padding:0 6px;background:transparent;color:var(--green);text-decoration:underline;text-underline-offset:4px}
+details{margin-top:14px;color:#bfcfe6;font-size:14px}
+summary{cursor:pointer;color:var(--fg);font-weight:600}
+details li{margin-bottom:7px}
+#p10{margin-top:12px;border-left:3px solid var(--blue);padding:6px 14px;background:#192b43;font-size:14px}
+#updated{padding-top:8px}
+#compare{position:relative;max-width:512px;margin:16px auto 4px;overflow:hidden}
+#compare img{display:block;width:100%;image-rendering:pixelated}
+#compare .second{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut))}
+#compare .line{position:absolute;top:0;bottom:0;left:var(--cut);width:2px;background:white}
+#compare input{position:absolute;inset:0;opacity:0;cursor:ew-resize;width:100%;height:100%;margin:0}
+#compare:focus-within{outline:2px solid var(--green)}
+@media(max-width:830px){main{padding:16px}.stats{grid-template-columns:1fr 1fr}.stat:nth-child(odd){border-left:0;padding-left:0}.panel{padding:16px}#chart{grid-template-columns:1fr;gap:16px}#readout{grid-template-columns:repeat(3,1fr)}#readout figure:nth-child(4),#readout figure:nth-child(5){grid-column:span 1}nav{gap:16px}#runstate{display:none}#perplot{gap:0}#perplot button{font-size:9px}.controls{gap:6px}}
+@media(max-width:520px){body{font-size:14px}#readout{grid-template-columns:repeat(2,minmax(0,1fr))}#readout figure:last-child{grid-column:span 2;width:72%;margin:auto}.bar{gap:6px}.legend{gap:9px}.segment button,button,select,.dl a{padding:7px 9px;font-size:13px}.stat{padding-left:10px}.stats{padding:14px}.stat small{font-size:12px}#perplot button:nth-child(even) span:last-child{visibility:hidden}nav{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="/">论文复现与对比</a><a href="/innovation">像素库实验</a><strong>创新整合</strong><a href="/ablation">消融实验</a><span id="runstate" role="status">读取评测进度…</span></nav>
+<header>
+<div class="kicker">ZS-HPD / KODAK24 + MCMASTER18</div>
+<div class="flex"><h1>创新整合实验</h1>
+<div class="dl" id="downloads" hidden><a id="matrixCSV" download>下载汇总 CSV ↓</a><a id="detailCSV" download>逐图明细 ↓</a></div></div>
+<p>复用同一张噪声图上的独立训练预测，重新组合并评分。中心裁剪 256 × 256，三次预测取共识，本轮未复训。</p>
+</header>
+<div id="status"><p id="statusText">正在读取服务器评测记录…</p><progress max="252" id="progress"></progress></div>
+<div id="results" hidden>
+<div class="stats" id="stats"></div>
+<section class="panel">
+<div class="flex"><h2>组合相对基线的提升</h2>
+<div class="controls"><div class="segment" id="protocol"><button data-value="notes">按说明组合</button><button data-value="archive">归档方案复算</button></div>
+<div class="segment" id="metric"><button data-value="psnr">PSNR</button><button data-value="ssim">SSIM</button></div></div></div>
+<p id="method"></p>
+<div class="flex" style="margin-top:14px"><div class="legend"><span class="green"><i></i>Kodak24</span><span class="blue"><i></i>McMaster18</span></div><small id="axis"></small></div>
+<div id="chart"></div>
+<div id="p10"></div>
+<div class="controls" id="declines" hidden></div>
+</section>
+<section class="panel" id="inspect">
+<div class="flex"><div><h2 id="selection"></h2><small id="sample"></small></div>
+<div class="controls"><select id="dataset" aria-label="数据集"><option>Kodak24</option><option>McMaster18</option></select>
+<select id="condition" aria-label="噪声"></select>
+<button id="prev" aria-label="上一张">←</button><select id="image" aria-label="图像编号"></select><button id="next" aria-label="下一张">→</button></div></div>
+<div id="readout"></div>
+<div class="flex"><strong id="selectedDelta"></strong><button id="reveal" aria-expanded="false">滑动对比基线与组合</button></div>
+<div id="zoom" hidden><div id="compare" style="--cut:50%"><img id="before" alt="左侧基线"><img class="second" id="after" alt="右侧组合"><span class="line"></span><input aria-label="调整基线和组合分割位置" id="wipe" type="range" value="50" min="0" max="100"></div><center class="muted">左侧为基线，右侧为组合。左右拖动查看原始 PNG。</center></div>
+<div id="perplot"></div><small id="plotKey"></small>
+</section>
+<section class="panel">
+<div class="flex"><h2>12 组配对结果</h2><small>点击噪声档位查看逐图对比</small></div>
+<div class="tablewrap"><table>
+<thead><tr><th>数据集</th><th>噪声</th><th>基线 PSNR</th><th>组合 PSNR</th><th>Δ dB</th><th>Δ dB 的 95% 区间</th><th>基线 SSIM</th><th>组合 SSIM</th><th>Δ SSIM</th><th id="winLabel">PSNR 提升</th></tr></thead><tbody id="matrix"></tbody>
+</table></div>
+<p id="audit" class="muted"></p>
+<details><summary>组合方式与指标说明</summary><ul>
+<li>高斯基线取三次单独预测的评分均值，图中基线展示第 1 次预测。归档方案对每次预测先补偿高频、再按 σ 进行 H5 逆映射，最后平均。按说明组合时先平均，再补偿高频和进行 H5 校正。</li>
+<li>泊松基线来自同一观测上的原始空间配对。三次独立的二项计数拆分训练给出三个预测，先平均再作高频补偿。归档方案各档增益均为 1.05，按说明组合时 λ=10 只取共识。泊松不使用 H5。</li>
+<li>高斯预测来自 8 位 PNG，泊松预测来自浮点数组。泊松噪声图只在预览时裁幅。高频补偿后将输出限制在 [0, 1]。PSNR 用 RGB 三通道均方误差计算，SSIM 使用上游 11×11 高斯窗。组内对逐图指标取算术平均。</li>
+<li>PSNR 增益的 95% 区间来自同组图像的 20,000 次有放回配对重采样，反映图像之间的差异。两种方案共用已有训练输出，不能当作独立复训。</li>
+</ul></details>
+<div class="muted" id="updated"></div>
+</section>
+</div>
+</main><script src="/combo.js"></script></body></html>

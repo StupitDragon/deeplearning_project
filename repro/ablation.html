@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逐项消融 · ZS-HPD 实验室</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--card:#121e33;--edge:#293c55;--ink:#edf4ff;--muted:#a6b7cf;--full:#82b6ff;--x:#bd9afd;--h5:#ffbe73;--split:#5cdbc5;--red:#ff9388;--green:#62ddbc;--inset:#0f192b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1360px;padding:20px 32px 64px;margin:auto}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(26px,3vw,36px);letter-spacing:-.02em;line-height:1.4}
+h2{font-size:20px}h3{font-size:16px}
+a{color:var(--green);text-decoration:none}
+button,a,summary{touch-action:manipulation}
+button,summary{cursor:pointer}
+a:hover{text-decoration:underline}
+small,.muted,p{color:var(--muted);font-size:13px}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+nav,.row,.tools,.legend,.stathead{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+nav{gap:12px 26px;padding:0 0 15px;border-bottom:1px solid var(--edge);margin-bottom:24px;font-size:14px}
+nav a{color:var(--muted)}
+nav strong{color:var(--green)}
+.row{justify-content:space-between}
+#status{margin-left:auto;color:var(--green);font-size:13px}
+.eyebrow{color:var(--green);letter-spacing:2px;font-weight:700;font-size:12px}
+header p{margin-top:7px;font-size:14px}
+.primary,.link,.toggle{font:inherit;border-radius:9px;display:inline-flex;align-items:center;font-size:13px}
+.primary,.link{padding:8px 14px;color:var(--ink);border:1px solid #3b526e}
+.primary{font-weight:700;background:var(--green);color:#062a2c;border-color:var(--green)}
+.primary:hover,.link:hover{text-decoration:none;border-color:var(--green);filter:brightness(1.09)}
+.tools{gap:10px}
+.panel,.stat{border:1px solid var(--edge);background:var(--card);border-radius:14px;padding:20px 23px;margin-top:18px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.stat{padding:16px 20px}
+.stathead{gap:8px;justify-content:space-between}
+.stathead strong{color:var(--c);font-weight:600}
+.stat b{display:block;font-size:25px;margin:5px 0 2px}
+.stat b small{font-weight:400;margin-left:7px}
+.stat span{font-size:12px;color:var(--muted)}
+.training{background:linear-gradient(108deg,#142840 0%,var(--card) 77%)}
+.training strong{font-size:16px}
+.eta{color:var(--green);font-size:14px}
+.track{background:#273c56;height:6px;border-radius:4px;overflow:hidden;margin:12px 0 8px}
+#progress{height:100%;background:var(--green);transition:width .3s}
+.toggle{padding:3px;background:#0b1425;border:1px solid var(--edge)}
+.toggle button{font:inherit;color:var(--muted);background:none;border:0;padding:6px 12px;border-radius:6px}
+.toggle button[aria-pressed=true]{color:white;background:#263e59;font-weight:650}
+.legend{gap:6px 18px;font-size:13px;color:var(--muted);margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i,.dot{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c)}
+.dot{margin-right:8px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:18px}
+.chart{min-width:0}
+.axis,.lane{display:grid;grid-template-columns:70px minmax(90px,1fr) 88px;align-items:center;gap:8px}
+.axis{font-size:11px;color:var(--muted);margin:10px 0 0;height:18px}
+.ticks{position:relative;height:100%}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.lane{border-bottom:1px solid #293a51;min-height:82px;font-size:13px}
+.lane:last-child{border:0}
+.lane b{font-size:13px;font-weight:600}
+.rows{grid-column:2/4;min-width:0}
+.barline{display:grid;grid-template-columns:minmax(90px,1fr) 88px;align-items:center;gap:8px;height:23px}
+.barline output{white-space:nowrap;font-size:13px;text-align:right;color:var(--c)}
+.barspace{height:100%;position:relative;background:repeating-linear-gradient(to right,#34476075 0 1px,transparent 1px 25%)}
+.bar{position:absolute;background:var(--c);height:11px;top:6px;border-radius:2px;left:0}
+.barspace.diff{background:none}
+.barspace.diff:before{content:"";position:absolute;height:100%;left:var(--zero);border-left:1px solid #7891af}
+.barspace.diff .bar{height:13px;top:5px;border-radius:1px}
+.barline.stage .bar{opacity:.5}
+.drop{color:var(--red)}.up{color:var(--green)}
+.note{padding-top:14px;margin-top:12px;border-top:1px solid var(--edge)}
+.details{overflow:auto;margin:14px 0 6px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px;text-align:right}
+th,td{border-bottom:1px solid var(--edge);padding:10px 11px}
+th{color:var(--muted);font-size:12px;font-weight:550;background:var(--inset)}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+tr:nth-child(4n+3),tr:nth-child(4n+4){background:#14243a}
+tr:hover{background:#1c324d}
+.pending{color:var(--muted);font-size:12px;text-align:center}
+summary{font-weight:600}
+details p{margin-top:10px;font-size:14px}
+footer{margin-top:18px;font-size:12px;color:var(--muted)}
+#alert{color:var(--h5);margin:12px 0}
+@media(max-width:970px){.charts{grid-template-columns:1fr;gap:24px}.stats{gap:8px}.stat{padding:14px}.stat b{font-size:22px}.stathead{gap:2px}.stathead span{width:100%}main{padding:16px}}
+@media(max-width:690px){nav{gap:8px 15px}#status{margin:0;width:100%}.stats{grid-template-columns:1fr;gap:8px;margin-top:12px}.stat{margin:0;padding:12px 15px;display:grid;grid-template-columns:1fr auto;align-items:center}.stat b{grid-column:2;grid-row:1;font-size:18px;margin:0}.stat>small{grid-column:1/3}.stathead span{display:none}.panel{padding:16px 14px}.row{gap:8px}.tools{gap:6px}.primary,.link{padding:7px 10px}.toggle button{padding:5px 9px}.lane,.axis{grid-template-columns:53px minmax(72px,1fr) 79px;gap:4px}.barline{grid-template-columns:minmax(72px,1fr) 79px;gap:4px}.lane b,.barline output{font-size:12px}.legend{gap:5px 10px}.axis{font-size:10px}main{padding:12px}h2{font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="/">论文复现与对比</a><a href="/innovation">像素库实验</a><a href="/combo">创新整合</a><strong>消融实验</strong><span id="status" role="status">读取进度…</span></nav>
+<header>
+<div class="eyebrow">ZS-HPD &nbsp;/&nbsp; ABLATION STUDY</div>
+<div class="row"><h1>逐项消融实验</h1><div class="tools" id="exports" hidden><a class="link" href="/api/ablation/per_image.csv" download>逐图明细 CSV</a><a class="primary" href="/api/ablation/results.zip" download>下载当前结果包 ↓</a></div></div>
+<p>每次只去掉一项，保留其余适用步骤。高斯比较 X 和 H5，泊松比较 X 和计数拆分。完整方案沿用整合页的“按说明组合”。</p>
+</header>
+<section class="panel training">
+<div class="row"><strong id="trainTitle">正在读取服务器记录</strong><span id="eta" class="eta"></span></div>
+<div class="track"><div id="progress"></div></div>
+<div class="row"><small id="current"></small><small id="paired"></small></div>
+<div id="alert" role="alert" hidden></div>
+</section>
+<div id="results" hidden>
+<div class="stats" id="cards"></div>
+<section class="panel">
+<div class="row"><h2>移除后还剩多少效果</h2>
+<div class="tools">
+<div class="toggle" id="dataset" role="group" aria-label="数据集"><button data-key="Kodak24">Kodak24</button><button data-key="McMaster18">McMaster18</button></div>
+<div class="toggle" id="metric" role="group" aria-label="评价指标"><button data-key="psnr">PSNR</button><button data-key="ssim">SSIM</button></div>
+<a id="downloadChart" class="link" href="/api/ablation/psnr.svg" download>双数据集图表 ↓</a></div></div>
+<div class="legend"><span><i style="--c:var(--full)"></i>完整方案</span><span><i style="--c:var(--x)"></i>去掉 X</span><span><i style="--c:var(--h5)"></i>去掉 H5</span><span><i style="--c:var(--split)"></i>去掉泊松拆分</span></div>
+<div class="charts">
+<figure class="chart"><h3 id="absolute"></h3><p>分组柱状图只展示该档全部图像的均值</p><div id="bars"></div></figure>
+<figure class="chart"><h3 id="relative"></h3><p><span class="drop">负值表示移除后变差</span>，<span class="up">正值表示移除后变好</span></p><div id="changes"></div></figure>
+</div>
+<p class="note" id="insight"></p>
+</section>
+<section class="panel">
+<div class="row"><h2 id="tableTitle">配对结果</h2><a class="link" href="/api/ablation/matrix.csv" download>全部 24 组 CSV ↓</a></div>
+<p>表内差值均为移除后减去同一批图像的完整方案得分。未配齐的行用 ★ 标记，只供观察。</p>
+<div class="details"><table id="scores"><thead></thead><tbody></tbody></table></div>
+<p>对原始基线的提升另列。95% 区间来自组内逐图配对重采样 20,000 次，样本齐全后才计算。两项指标均为越高越好。</p>
+</section>
+<details class="panel">
+<summary>补充对照 · 单次训练时，泊松计数拆分有多大作用</summary>
+<p>这里两边都关掉 X，在同一张噪声图上比较种子 0 的拆分监督和原始空间配对。这个对照单独统计，不计入上面的 24 组。</p>
+<div class="details"><table id="single"><thead></thead><tbody></tbody></table></div>
+<a href="/api/ablation/single_seed.csv" download>下载单次配对明细 ↓</a>
+</details>
+<details class="panel">
+<summary>实验口径和各组保留的步骤</summary>
+<p><strong>完整方案。</strong> 42 张原图各取中心 256 × 256 RGB 区域，每张图比较六档噪声。高斯取同一观测下三次去噪结果的平均值，补偿高频后做 H5 裁幅校正。泊松取三次计数拆分训练的共识。高频补偿系数为 1.05，泊松 λ=10 按预设关闭补偿。</p>
+<p><strong>去掉 X。</strong> 同时移除三次共识和高频补偿。高斯对每次预测分别做 H5，泊松保留计数拆分。分别计算三次单独预测的得分，再平均分数。</p>
+<p><strong>去掉 H5。</strong> 只在高斯条件下去掉最后的逆映射，保留三次共识和高频补偿。</p>
+<p><strong>去掉泊松拆分。</strong> 用原始像素库空间配对替代计数拆分，仍取三次共识，沿用相同的高频补偿规则。保留种子 0 的归档预测，云服务器用同一张未截断的噪声图补训种子 1、2，每次 1,500 步。新增训练使用 CPU，归档训练使用 GPU，硬件可能带来数值差异。</p>
+<p><strong>比较范围。</strong> 高斯基线为三次独立预测的平均分，泊松基线为原始空间配对种子 0。高斯使用归档的 8 位预测，泊松使用浮点预测。移除 X 同时改变了共识次数与补偿步骤，不能从该行单独判断高频补偿的贡献。</p>
+</details>
+<footer id="updated"></footer>
+</div>
+</main>
+<script src="/ablation.js"></script>
+</body>
+</html>

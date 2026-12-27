@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>置信度像素库 · 创新实验</title>
+<style>body{margin:0;background:#0b1220;color:#e6edf7;font:15px system-ui;line-height:1.65}main{max-width:1240px;margin:auto;padding:28px}a{color:#54dbbd}nav{display:flex;gap:24px;margin-bottom:24px}h1{font-size:32px;margin:10px 0}h2{font-size:22px}small,.muted{color:#a4b4cd}.card{background:#142037;border:1px solid #2c405d;border-radius:14px;padding:22px;margin:20px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:18px}.value{font-size:25px;color:#54dbbd}progress{width:100%;accent-color:#54dbbd}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:12px;border-bottom:1px solid #30435f;white-space:nowrap}th{color:#a4b4cd}.table-wrap{overflow:auto}svg{width:100%;height:240px}svg text{fill:#a4b4cd;font-size:12px}img{width:100%;min-height:32px;border-radius:8px}details{margin-top:14px}summary{cursor:pointer}pre{white-space:pre-wrap;word-break:break-word}.pill{display:inline-block;padding:3px 10px;background:#233654;border-radius:12px}.notice{border-left:3px solid #e6b576;padding:10px 16px;background:#202b40}.legend{display:flex;gap:18px;flex-wrap:wrap}.fixed{color:#a6b8dd}.unfiltered{color:#f3b570}.confidence{color:#54dbbd}.metric{background:#0e192c;border-radius:10px;padding:16px}</style>
+<style>
+nav{flex-wrap:wrap;gap:10px 20px}
+.export-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;margin:12px 0}
+.export-row h1{margin:0}.export-box{display:flex;flex-direction:column;align-items:center;gap:5px}
+.download{display:inline-flex;align-items:center;gap:9px;padding:10px 18px;border-radius:9px;color:#052720;background:#54dbbd;text-decoration:none;font-weight:700}
+.download:hover{background:#85ecd4}.download:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.download svg{width:19px;height:19px;flex:none}.export-box small{font-size:12px}
+</style>
+<main><nav><a href="/">← 论文复现与对比</a><strong>创新实验</strong><a href="/combo">创新整合</a><a href="/ablation">消融实验</a></nav><small>PIXEL BANK RELIABILITY / EXPERIMENT V1</small>
+<div class="export-row"><h1>带置信度的像素库更新</h1>
+<div class="export-box">
+<a class="download" href="/api/innovation/download" download="ZS-HPD-innovation-v1.zip" aria-describedby="package-info">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载代码与实验结果</a>
+<small id="package-info">ZIP · 含原图、指标和最终权重 · 支持续传</small>
+</div></div>
+<p class="muted">识别不可靠匹配，限制它在自监督训练中的反复强化。候选表示来自分离的 EMA 去噪结果；训练像素始终来自原始噪声图。</p><p id="connection">正在连接实验服务…</p><div id="eta-overview"></div><div id="experiment"></div>
+<section class="card"><h2>实验设计与指标口径</h2><div class="notice">这是单随机种子的探索性实验。阈值预先固定，尚不保证提升；若接受率接近零也会如实显示。任何参数调整都应另建实验版本。</div><p>固定库、无筛选更新、置信度更新三组共享同一个 500 步预热状态，再分别训练到 1500 步。两种更新组均在 500 / 750 / 1000 / 1250 步更新，固定保留原始 4/8 候选，每次最多替换另 4 个。候选池和表示提取机制相同。</p><p>置信度采用跨阶段候选稳定性、双向近邻、区分度及距离改善，并通过纹理方差检查阻止过度平滑表示支配匹配。该分数是启发式可靠性门控，不是经过校准的概率。去噪输出不作为训练真值。</p><p><strong>匹配质量：</strong>在每张图相同的 1024 个锚点，用干净亮度图的 9×9 图块计算 RMSE；RMSE ≤ 10/255 的唯一、非自匹配候选比例记为阈值内匹配率。它衡量内容相似性，不是人工标注的语义对应准确率。自匹配、重复候选和有效数量单独报告，干净图不参与筛选。</p><p>预定队列：σ=50 三组 × 24 图 → σ=25 三组 × 24 图。后续任务启动后才显示其真实记录。分支执行顺序按图像轮换，以减小运行次序对耗时比较的影响。</p><p><strong>时间：</strong>共享预热只实际计算一次；各组等效耗时包含一次预热和建库成本，GT 评估开销另外记录。页面中的 ETA 为 CPU 实测速率估计，会随实际更新耗时调整。</p><p>与 <a href="https://arxiv.org/abs/2607.24135" target="_blank" rel="noopener">LoTA-N2N</a> 的区别在于候选匹配可靠性及像素库更新机制，本实验未实现其第二阶段损失。当前设置继承官方发布代码的 AdamW / 9×9 / K=8，未混用论文文字中的另一组参数。</p></section></main><script src="/innovation.js"></script></html>
