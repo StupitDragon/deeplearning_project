@@ -57,17 +57,17 @@ def payload(runs):
     result=[]
     for path in sorted(Path(runs).glob('*/status.json')):
         try:
-            s=json.loads(path.read_text())
+            s=json.loads(path.read_bytes())
             if s.get('kind')!='innovation' or s.get('config',{}).get('smoke'):continue
             s['id']=path.parent.name
-            summary=path.parent/'summary.json';s['summary']=json.loads(summary.read_text()) if summary.exists() else []
+            summary=path.parent/'summary.json';s['summary']=json.loads(summary.read_bytes()) if summary.exists() else []
             folder=(path.parent/s.get('image_dir','__waiting__')).resolve()
             if not folder.is_relative_to(path.parent.resolve()):continue
             s['curves']={arm:read_records(folder/(arm+'-metrics.jsonl')) for arm in ARMS}
             s['update_history']={}
             for arm in ARMS:
                 p=folder/(arm+'-events.json')
-                s['update_history'][arm]=json.loads(p.read_text()) if p.exists() else []
+                s['update_history'][arm]=json.loads(p.read_bytes()) if p.exists() else []
             s['eta_remaining_seconds']=estimate(s,s['summary'])
             s['eta_finish_at']=time.time()+s['eta_remaining_seconds'] if s['eta_remaining_seconds'] is not None else None
             result.append(s)

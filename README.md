@@ -1,5 +1,7 @@
 # 深度学习顶会论文复现仓库
 
+**ZS-HPD 复现界面**　[下载离线版（含四页实验结果）](https://github.com/StupitDragon/deeplearning_project/releases/download/zshpd-dashboard-v1/ZS-HPD-dashboard-v1.zip) · [启动说明与校验方法](repro/README.md)
+
 > 公开仓库：<https://github.com/38260/paper-reproduction-workbench> · 主分支 `main`
 
 一个用于**持续引入、管理、复现**深度学习顶会论文的工作台。第一篇试验论文为 **ZS-HPD（CVPR 2026）**，
